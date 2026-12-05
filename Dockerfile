@@ -1,7 +1,7 @@
 #
 FROM python:3.11-slim-bookworm
 
-# Set environment variables for Python to run smoothly
+# Set environment variables for Python to run smoothl
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
