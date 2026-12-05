@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>KeralaCaptain - Secure Player</title>
-    
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
-    
+
     <style>
         :root {
-            --plyr-color-main: #e50914; 
+            --plyr-color-main: #e50914;
             --primary-color: #e50914;
             --primary-glow: rgba(229, 9, 20, 0.6);
             --background-primary: #0f0f0f;
@@ -39,6 +39,12 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
         button, a, input[type="button"], input[type="submit"] {
             outline: none;
             -webkit-tap-highlight-color: transparent;
@@ -55,12 +61,17 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             transition: background-color var(--transition-medium), color var(--transition-medium);
             user-select: none;
+            overflow-x: hidden;
+            line-height: 1.4;
         }
 
+        .container { width: 100%; max-width: 100%; overflow-x: hidden; }
+
         .video-header {
-            max-width: 1280px; margin: 0 auto 25px auto;
+            max-width: 1280px; margin: 0 auto clamp(12px, 3vw, 25px) auto;
             display: flex; justify-content: space-between; align-items: center;
-            padding: 15px;
+            gap: clamp(4px, 2vw, 12px);
+            padding: clamp(8px, 2.5vw, 15px);
         }
         .header-btn {
             background: transparent; border: none; border-radius: 50%; width: 44px; height: 44px;
@@ -69,12 +80,15 @@
         }
         .header-btn:hover { background: var(--background-secondary); }
         .header-btn svg { width: 22px; height: 22px; fill: currentColor; }
-        
+
         #video-title {
-            font-size: 1.6rem; font-weight: 600; flex-grow: 1; text-align: center;
-            padding: 0 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-size: clamp(15px, 4vw, 24px); font-weight: 600; flex: 1 1 auto; min-width: 0;
+            text-align: center; padding: 0 clamp(2px, 1.5vw, 12px); line-height: 1.3;
+            overflow: hidden; overflow-wrap: anywhere; word-break: break-word;
+            display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
         }
 
+        .theme-switch-wrapper { flex-shrink: 0; }
         .theme-switch { display: inline-block; height: 30px; position: relative; width: 56px; }
         .theme-switch input { display: none; }
         .slider {
@@ -93,8 +107,10 @@
             border-radius: var(--card-radius); overflow: hidden;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
             position: relative; background: #000;
+            aspect-ratio: 16 / 9; min-height: 180px;
         }
-        
+        .player-container video { width: 100%; display: block; }
+
         #ambient-canvas {
             position: absolute; top: 50%; left: 50%; width: 110%; height: 110%;
             transform: translate(-50%, -50%); z-index: 1;
@@ -102,12 +118,14 @@
             transition: opacity 0.7s ease-in-out; pointer-events: none;
         }
         #ambient-canvas.active { opacity: 1; }
-        
+
         .skeleton-loader {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             background-color: rgba(0, 0, 0, 0.7);
             z-index: 100; transition: opacity 0.5s; backdrop-filter: blur(5px);
+            padding: 10px; text-align: center; overflow-wrap: anywhere;
+            font-size: clamp(13px, 3.6vw, 16px);
         }
         .spinner {
             width: 50px; height: 50px; border: 5px solid rgba(255, 255, 255, 0.3);
@@ -115,9 +133,6 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ── GENUINE BUFFER OVERLAY ─────────────────────────────────────────
-           Only shown on real 'waiting' events. Never shown proactively.
-           pointer-events: none — never blocks Plyr controls or fullscreen.  */
         #buffer-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -130,7 +145,6 @@
         }
         #buffer-overlay.visible { opacity: 1; pointer-events: none; }
 
-        /* SVG circular ring progress — driven by REAL videoPlayer.buffered data */
         .ring-wrapper {
             position: relative; width: 80px; height: 80px;
             display: flex; align-items: center; justify-content: center;
@@ -145,8 +159,8 @@
         .ring-fill {
             fill: none; stroke: var(--primary-color); stroke-width: 6;
             stroke-linecap: round;
-            stroke-dasharray: 201.06;   /* 2π × r=32 */
-            stroke-dashoffset: 201.06;  /* 0% filled */
+            stroke-dasharray: 201.06;
+            stroke-dashoffset: 201.06;
             transition: stroke-dashoffset 0.35s ease;
             filter: drop-shadow(0 0 6px var(--primary-color));
         }
@@ -158,20 +172,19 @@
         @keyframes ring-rotate { to { stroke-dashoffset: -201.06; } }
         .ring-percent {
             position: relative; z-index: 1;
-            font-size: 0.8rem; font-weight: 700; color: #fff;
+            font-size: 13px; font-weight: 700; color: #fff;
             letter-spacing: 0.5px; line-height: 1;
         }
         .buffer-label {
-            color: rgba(255,255,255,0.7); font-size: 0.8rem;
+            color: rgba(255,255,255,0.7); font-size: 13px;
             font-weight: 500; letter-spacing: 0.3px; margin-bottom: 6px;
         }
         .slow-label {
-            color: var(--warning-color); font-size: 0.72rem; margin-top: 6px;
+            color: var(--warning-color); font-size: 12px; margin-top: 6px;
             opacity: 0; transition: opacity 0.4s; text-align: center; padding: 0 20px;
         }
         .slow-label.visible { opacity: 1; }
 
-        /* Skip overlay — pointer-events: none so it NEVER blocks fullscreen */
         .skip-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 21;
             display: flex; justify-content: space-between; align-items: center;
@@ -180,9 +193,9 @@
         .skip-overlay.active { opacity: 1; transition: opacity 0.1s ease; }
         .skip-icon {
             color: white; background: rgba(0,0,0,0.55); border-radius: 50%;
-            width: 54px; height: 54px; display: none;
+            width: clamp(44px, 12vw, 54px); height: clamp(44px, 12vw, 54px); display: none;
             flex-direction: column; align-items: center; justify-content: center;
-            margin: 0 50px; animation: skip-pop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 0 clamp(14px, 9vw, 50px); animation: skip-pop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .skip-icon.show { display: flex; }
         .skip-icon svg { width: 22px; height: 22px; }
@@ -192,24 +205,34 @@
             to   { transform: scale(1);   opacity: 1; }
         }
 
-        .quality-controls { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .quality-controls {
+            display: flex; justify-content: center; gap: clamp(6px, 2vw, 10px);
+            margin-top: clamp(10px, 3vw, 15px); flex-wrap: wrap;
+        }
         .quality-btn {
-            background: var(--background-secondary); border: none; border-radius: 20px; padding: 8px 16px;
-            color: var(--text-primary); cursor: pointer; transition: all var(--transition-fast) ease; font-weight: 500;
+            background: var(--background-secondary); border: none; border-radius: 20px;
+            padding: clamp(8px, 2.4vw, 10px) clamp(12px, 4vw, 18px); min-height: 40px; max-width: 100%;
+            color: var(--text-primary); cursor: pointer; transition: all var(--transition-fast) ease;
+            font-weight: 500; font-family: inherit; font-size: clamp(12px, 3.6vw, 15px);
+            line-height: 1.25; text-align: center; overflow-wrap: anywhere;
+            touch-action: manipulation;
         }
         .quality-btn:hover { background-color: var(--border-color); }
         .quality-btn.active { background: var(--primary-color); color: #fff; box-shadow: 0 0 10px var(--primary-glow); }
 
         #notification {
-            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-            padding: 12px 22px; border-radius: 8px; font-weight: 500; z-index: 9999;
+            position: fixed; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+            padding: 10px 16px; border-radius: 8px; font-weight: 500; z-index: 9999;
+            font-size: clamp(12px, 3.6vw, 15px); line-height: 1.35;
             background: var(--notification-bg); backdrop-filter: blur(10px); color: var(--text-primary);
             opacity: 0; transition: opacity 0.3s, bottom 0.3s; pointer-events: none;
             display: flex; align-items: center; gap: 10px;
             border-left: 5px solid var(--info-color);
-            max-width: 90vw; text-align: left; white-space: nowrap;
+            width: max-content; max-width: min(92vw, 520px); text-align: left;
+            white-space: normal; overflow-wrap: anywhere;
         }
-        #notification.show { bottom: 100px; opacity: 1; }
+        #notification .icon { flex-shrink: 0; }
+        #notification.show { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); opacity: 1; }
         #notification.warning { border-left-color: var(--warning-color); }
         #notification.error   { border-left-color: #e74c3c; }
 
@@ -217,26 +240,26 @@
         .plyr--video .plyr__controls { background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding-top: 20px; }
         .plyr__control--overlaid, .plyr--video .plyr__control:hover, .plyr--video .plyr__control[aria-expanded=true] { background: var(--primary-color); }
 
-        /* ── ADS — 100% UNTOUCHED ──────────────────────────────────────── */
         .custom-ad-section {
-            width: 100%; max-width: 800px; margin: 20px auto;
+            width: 100%; max-width: 800px; margin: clamp(14px, 4vw, 20px) auto;
             text-align: center; font-family: Arial, sans-serif;
-            background-color: transparent; padding: 10px;
+            background-color: transparent; padding: clamp(6px, 2vw, 10px);
         }
         .download-buttons-container {
-            display: flex; justify-content: center; gap: 25px;
+            display: flex; justify-content: center; gap: clamp(16px, 5vw, 25px);
             margin-bottom: 20px; flex-wrap: wrap; padding-top: 15px;
         }
-        .premium-btn-wrapper { position: relative; display: inline-block; }
+        .premium-btn-wrapper { position: relative; display: inline-block; max-width: 100%; }
         .premium-btn {
             display: inline-block;
             background: linear-gradient(135deg, #e50914, #b20710);
             color: #ffffff !important; text-decoration: none;
-            padding: 15px 30px; border-radius: 8px; font-weight: 800; font-size: 16px;
+            padding: clamp(12px, 3.5vw, 15px) clamp(16px, 5vw, 30px); border-radius: 8px; font-weight: 800;
+            font-size: clamp(13px, 3.8vw, 16px); line-height: 1.3; text-align: center;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4); min-width: 180px;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4); min-width: min(180px, 78vw); max-width: 100%;
             border: 1px solid #ff4b55; text-transform: uppercase;
-            letter-spacing: 1px; animation: pulse 2s infinite;
+            letter-spacing: 1px; animation: pulse 2s infinite; overflow-wrap: anywhere;
         }
         .premium-btn.btn-alt {
             background: linear-gradient(135deg, #1f80e0, #125ca6);
@@ -249,11 +272,11 @@
             color: #ffffff !important; animation: none;
         }
         .badge {
-            position: absolute; top: -12px; right: -10px;
+            position: absolute; top: -12px; right: -6px;
             background-color: #ffcc00; color: #000000;
-            font-size: 11px; font-weight: bold; padding: 4px 8px;
+            font-size: 11px; font-weight: bold; padding: 4px 8px; line-height: 1.2;
             border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-            z-index: 10; border: 1px solid #fff;
+            z-index: 10; border: 1px solid #fff; white-space: nowrap;
         }
         .badge-alt { background-color: #00e676; color: #000; }
         @keyframes pulse {
@@ -267,21 +290,61 @@
         }
         .native-ad-container {
             margin-top: 10px; min-height: 100px; display: flex;
-            justify-content: center; align-items: center; width: 100%;
+            justify-content: center; align-items: center; width: 100%; max-width: 100%;
             overflow: hidden; background: var(--background-secondary); border-radius: 8px;
         }
 
-        @media (max-width: 768px) {
-            #video-title { font-size: 1.2rem; }
-            .plyr__controls__item { transform: scale(1.1); margin: 0 5px !important; }
+        #sponsor-prompt {
+            position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%;
+            width: calc(100% - 16px); max-width: 560px; z-index: 9000;
+            display: flex; align-items: center; gap: 8px;
+            padding: 6px 6px 6px 14px; border-radius: 12px;
+            background: var(--notification-bg); color: var(--text-primary);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            transform: translate(-50%, -150%); opacity: 0; visibility: hidden;
+            transition: transform 0.35s ease, opacity 0.35s ease, visibility 0s linear 0.35s;
+        }
+        #sponsor-prompt.visible {
+            transform: translate(-50%, 0); opacity: 1; visibility: visible;
+            transition: transform 0.35s ease, opacity 0.35s ease, visibility 0s;
+        }
+        #sp-text {
+            flex: 1 1 auto; min-width: 0; font-size: clamp(12px, 3.5vw, 14px); font-weight: 500;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        #sp-open {
+            flex-shrink: 0; background: var(--primary-color); color: #fff !important; text-decoration: none;
+            font-size: clamp(12px, 3.5vw, 14px); font-weight: 700; padding: 9px 14px; border-radius: 8px;
+            min-height: 36px; display: inline-flex; align-items: center; touch-action: manipulation;
+        }
+        #sp-close {
+            flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 50%;
+            background: transparent; color: var(--text-secondary); font-size: 22px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-family: inherit; touch-action: manipulation;
+        }
+        #sp-close:hover { background: var(--background-secondary); color: var(--text-primary); }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .plyr__controls__item { transform: scale(1.05); margin: 0 4px !important; }
+        }
+        @media (max-width: 480px) {
+            .plyr__controls { padding: 18px 6px 8px 6px !important; }
+            .plyr__controls .plyr__controls__item { margin: 0 2px !important; }
+            .plyr__control { padding: 8px; }
+            .plyr__time { font-size: 12px; }
+            .plyr__volume { min-width: 50px; max-width: 70px; }
+            .ring-wrapper, .ring-svg { width: 64px; height: 64px; }
+        }
+        @media (max-width: 340px) {
+            .plyr__volume { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ══════════════════════════════════════════════════════════════════════
-         ANTI-DEBUGGING — synchronous, runs before page renders
-         ══════════════════════════════════════════════════════════════════════ -->
     <script>
     (function () {
         'use strict';
@@ -306,8 +369,8 @@
                 '<div style="background:#c0392b;padding:40px 60px;border-radius:12px;text-align:center;max-width:500px;">',
                 '<svg width="64" height="64" viewBox="0 0 24 24" fill="#fff" style="margin-bottom:16px">',
                 '<path d="M12 2L1 21h22L12 2zm0 3.5L20.5 19h-17L12 5.5zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>',
-                '<h2 style="color:#fff;font-size:1.4rem;font-family:sans-serif;margin-bottom:12px;">Security Violation</h2>',
-                '<p style="color:rgba(255,255,255,0.85);font-family:sans-serif;font-size:0.95rem;line-height:1.6;">',
+                '<h2 style="color:#fff;font-size:22px;font-family:sans-serif;margin-bottom:12px;">Security Violation</h2>',
+                '<p style="color:rgba(255,255,255,0.85);font-family:sans-serif;font-size:15px;line-height:1.6;">',
                 'Developer Tools are not permitted.<br>Close DevTools and refresh to continue.</p>',
                 '</div></div>'
             ].join('');
@@ -351,7 +414,6 @@
                     </div>
                 </div>
 
-                <!-- Buffer overlay: shown ONLY on real 'waiting' events -->
                 <div id="buffer-overlay">
                     <div class="ring-wrapper">
                         <svg class="ring-svg" viewBox="0 0 80 80">
@@ -370,12 +432,8 @@
 
                 <canvas id="ambient-canvas"></canvas>
 
-                <!-- src is set to /secure-stream/<messageId> and NEVER changes.
-                     The Service Worker intercepts every Range request and injects
-                     the current token transparently. -->
                 <video id="video-player" playsinline preload="auto"></video>
 
-                <!-- Skip overlay — pointer-events: none, never blocks fullscreen -->
                 <div class="skip-overlay" id="skip-overlay">
                     <div class="skip-icon" id="rewind-icon">
                         <svg viewBox="0 0 24 24" fill="currentColor">
@@ -395,21 +453,20 @@
             <div class="quality-controls" id="quality-controls"></div>
         </div>
 
-        <!-- ══ ADS — 100% UNTOUCHED ══════════════════════════════════════════ -->
         <div class="custom-ad-section">
             <div class="download-buttons-container">
                 <div class="premium-btn-wrapper">
-                    <span class="badge">100% Sure</span>
-                    <a href="https://prototypesorting.com/i21iauwsb?key=6b00d3506eed76ffc541d5b8f27156c8"
-                       target="_blank" rel="noopener nofollow" class="premium-btn">
-                         Off Campus Malayalam
+                    <span class="badge" id="ad-badge-1">Sponsored</span>
+                    <a href="https://directyp.org/4/ddd9f6414d3a0f0fc96a0738906c05e9"
+                       id="ad-btn-1" target="_blank" rel="noopener nofollow sponsored" class="premium-btn">
+                         Today's Top Sponsor Pick
                     </a>
                 </div>
                 <div class="premium-btn-wrapper">
-                    <span class="badge badge-alt"> high speed </span>
-                    <a href="https://prototypesorting.com/i21iauwsb?key=6b00d3506eed76ffc541d5b8f27156c8"
-                       target="_blank" rel="noopener nofollow" class="premium-btn btn-alt">
-                         Mollywood Times HD 1080p
+                    <span class="badge badge-alt" id="ad-badge-2">Trending</span>
+                    <a href="https://directyp.org/4/ddd9f6414d3a0f0fc96a0738906c05e9"
+                       id="ad-btn-2" target="_blank" rel="noopener nofollow sponsored" class="premium-btn btn-alt">
+                         Special Offer Inside
                     </a>
                 </div>
             </div>
@@ -423,6 +480,13 @@
         </div>
     </div>
 
+    <div id="sponsor-prompt" role="dialog" aria-live="polite" aria-label="Sponsored message">
+        <span id="sp-text">Enjoying this? Support us</span>
+        <a id="sp-open" href="https://directyp.org/4/ddd9f6414d3a0f0fc96a0738906c05e9"
+           target="_blank" rel="noopener nofollow sponsored">Open</a>
+        <button id="sp-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
     <div id="notification">
         <span class="icon"><i id="notification-icon" class="fas fa-info-circle"></i></span>
         <span id="notification-text"></span>
@@ -430,29 +494,26 @@
 
     <script src="https://prototypesorting.com/62/2d/7a/622d7aecc37b15a260bdb0db3861e9da.js"></script>
     <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
-    <!-- hls.js NOT loaded — backend serves direct MP4, not HLS playlists -->
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         'use strict';
 
-        // ── [NEW] HEARTBEAT SYSTEM ───────────────────────────────────────────
-        // Generate a unique viewer ID for this browser session and save it
-        var viewerId = localStorage.getItem('kc_viewer_id');
+        var AD_URL = 'https://directyp.org/4/ddd9f6414d3a0f0fc96a0738906c05e9';
+
+        var viewerId = null;
+        try { viewerId = localStorage.getItem('kc_viewer_id'); } catch (_) {}
         if (!viewerId) {
             viewerId = 'v_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
-            localStorage.setItem('kc_viewer_id', viewerId);
+            try { localStorage.setItem('kc_viewer_id', viewerId); } catch (_) {}
         }
 
-        // Send a silent ping to the server every 30 seconds
         function sendHeartbeat() {
-            fetch('/api/ping?vid=' + viewerId).catch(function(e) { /* Silent fail */ });
+            fetch('/api/ping?vid=' + viewerId).catch(function(e) {});
         }
-        sendHeartbeat(); // Send immediately on load
-        setInterval(sendHeartbeat, 30000); // Repeat every 30s
-        // ─────────────────────────────────────────────────────────────────────
+        sendHeartbeat();
+        setInterval(sendHeartbeat, 30000);
 
-        // ── DOM refs ─────────────────────────────────────────────────────────
         var videoPlayer     = document.getElementById('video-player');
         var skeletonLoader  = document.getElementById('skeleton-loader');
         var bufferOverlay   = document.getElementById('buffer-overlay');
@@ -470,36 +531,152 @@
         var notif           = document.getElementById('notification');
         var notifText       = document.getElementById('notification-text');
         var notifIcon       = document.getElementById('notification-icon');
+        var adBtn1          = document.getElementById('ad-btn-1');
+        var adBtn2          = document.getElementById('ad-btn-2');
+        var adBadge1        = document.getElementById('ad-badge-1');
+        var adBadge2        = document.getElementById('ad-badge-2');
+        var sponsorPrompt   = document.getElementById('sponsor-prompt');
+        var spText          = document.getElementById('sp-text');
+        var spOpen          = document.getElementById('sp-open');
+        var spClose         = document.getElementById('sp-close');
 
         var player          = null;
         var animationFrameId= null;
         var ambientCtx      = ambientCanvas.getContext('2d');
 
-        // ── State ─────────────────────────────────────────────────────────────
-        // NOTE: currentBaseStreamUrl and isSwapping are GONE.
-        // The Service Worker owns the token. The page just sends updates to it.
         var currentPostId        = null;
+        var currentKey           = '';
+        var currentTitle         = '';
         var tokenRefreshInterval = null;
-        var RING_CIRCUMFERENCE   = 201.06;  // 2π × r=32
+        var RING_CIRCUMFERENCE   = 201.06;
         var SLOW_INTERNET_MS     = 6000;
         var slowInternetTimer    = null;
         var bufferRingInterval   = null;
         var notifDismissTimer    = null;
 
-        // ════════════════════════════════════════════════════════════════════
-        //  SERVICE WORKER INTEGRATION
-        //  ─────────────────────────
-        //  registerServiceWorker()  — registers sw.js, waits for it to control
-        //                             this page before we set videoPlayer.src
-        //  sendTokenToSW(token)     — postMessages a fresh token to the SW
-        //                             (SW injects it into the next Range request)
-        //
-        //  WHY THIS ELIMINATES THE PAUSE:
-        //  The old approach changed videoPlayer.src + called .load(), which
-        //  destroys the playback session completely. The new approach never
-        //  touches videoPlayer.src after the first assignment. The token lives
-        //  entirely inside the SW. The <video> element is oblivious to it.
-        // ════════════════════════════════════════════════════════════════════
+        var promptShown          = false;
+        var promptHideTimer      = null;
+        var watchedSeconds       = 0;
+        var PROMPT_MIN_WATCH_S   = 30;
+        var PROMPT_AUTO_WATCH_S  = 150;
+        var PROMPT_COOLDOWN_MS   = 30 * 60 * 1000;
+        var PROMPT_DISMISS_MS    = 60 * 60 * 1000;
+        var PROMPT_CLICK_MS      = 3 * 60 * 60 * 1000;
+
+        function storageGet(key) {
+            try { return localStorage.getItem(key); } catch (_) { return null; }
+        }
+        function storageSet(key, value) {
+            try { localStorage.setItem(key, value); } catch (_) {}
+        }
+        function storageRemove(key) {
+            try { localStorage.removeItem(key); } catch (_) {}
+        }
+
+        function truncateTitle(title, max) {
+            title = String(title || '').replace(/\s+/g, ' ').trim();
+            return title.length > max ? title.slice(0, max - 1).trim() + '\u2026' : title;
+        }
+
+        function pickIndex(length, slot, avoid) {
+            var idx = Math.floor(Math.random() * length);
+            var last = parseInt(storageGet('kc_ad_' + slot), 10);
+            if (idx === last || (avoid !== undefined && idx === avoid)) {
+                idx = (idx + 1) % length;
+                if (avoid !== undefined && idx === avoid) idx = (idx + 1) % length;
+            }
+            storageSet('kc_ad_' + slot, String(idx));
+            return idx;
+        }
+
+        var AD_TITLE_LABELS = [
+            'Enjoying {t}? Support Us',
+            'Sponsor Pick for {t} Fans',
+            'Thanks for Watching {t}',
+            'Fans of {t} Check This Out',
+            'Hot Offer While You Watch {t}',
+            'Special Offer for {t} Viewers'
+        ];
+        var AD_GENERIC_LABELS = [
+            "Today's Top Sponsor Pick",
+            "Check Today's Hot Offer",
+            'Special Offer Inside',
+            'Trending Sponsor Deal',
+            'Limited-Time Offer',
+            'Featured Partner Offer',
+            'Exclusive Offer For You',
+            "Don't Miss This Deal"
+        ];
+        var AD_BADGES = [
+            'Sponsored', 'Trending', 'Hot Pick', 'Popular',
+            'New Today', 'Featured', 'Top Offer', 'Special'
+        ];
+        var PROMPT_TEXTS = [
+            'Enjoying {t}? Support us with a sponsor visit',
+            'Like {t}? Help keep it free',
+            'Thanks for watching {t} \u2014 sponsor link',
+            'Support free movies \u2014 optional sponsor link'
+        ];
+
+        function updateAdLabels(title) {
+            var shortTitle = truncateTitle(title, 30);
+            var label1;
+            if (shortTitle) {
+                label1 = AD_TITLE_LABELS[pickIndex(AD_TITLE_LABELS.length, 'l1')].replace('{t}', shortTitle);
+            } else {
+                label1 = AD_GENERIC_LABELS[pickIndex(AD_GENERIC_LABELS.length, 'l1')];
+            }
+            var genericIdx2 = pickIndex(AD_GENERIC_LABELS.length, 'l2');
+            var badgeIdx1 = pickIndex(AD_BADGES.length, 'b1');
+            var badgeIdx2 = pickIndex(AD_BADGES.length, 'b2', badgeIdx1);
+
+            adBtn1.textContent = label1;
+            adBtn2.textContent = AD_GENERIC_LABELS[genericIdx2];
+            adBadge1.textContent = AD_BADGES[badgeIdx1];
+            adBadge2.textContent = AD_BADGES[badgeIdx2];
+            adBtn1.href = AD_URL;
+            adBtn2.href = AD_URL;
+        }
+
+        function promptAllowedNow() {
+            var until = parseInt(storageGet('kc_sp_until'), 10);
+            return !(until && Date.now() < until);
+        }
+
+        function hideSponsorPrompt() {
+            clearTimeout(promptHideTimer);
+            sponsorPrompt.classList.remove('visible');
+        }
+
+        function tryShowSponsorPrompt() {
+            if (promptShown || !promptAllowedNow()) return;
+            if (player && player.fullscreen && player.fullscreen.active) return;
+            var shortTitle = truncateTitle(currentTitle, 28);
+            var pool = shortTitle ? PROMPT_TEXTS : [PROMPT_TEXTS[3]];
+            var text = pool[Math.floor(Math.random() * pool.length)];
+            spText.textContent = shortTitle ? text.replace('{t}', shortTitle) : text;
+            spOpen.href = AD_URL;
+            promptShown = true;
+            storageSet('kc_sp_until', String(Date.now() + PROMPT_COOLDOWN_MS));
+            sponsorPrompt.classList.add('visible');
+            clearTimeout(promptHideTimer);
+            promptHideTimer = setTimeout(hideSponsorPrompt, 15000);
+        }
+
+        spOpen.addEventListener('click', function () {
+            storageSet('kc_sp_until', String(Date.now() + PROMPT_CLICK_MS));
+            hideSponsorPrompt();
+        });
+        spClose.addEventListener('click', function () {
+            storageSet('kc_sp_until', String(Date.now() + PROMPT_DISMISS_MS));
+            hideSponsorPrompt();
+        });
+
+        setInterval(function () {
+            if (!player || player.paused || player.ended) return;
+            watchedSeconds++;
+            if (watchedSeconds === PROMPT_AUTO_WATCH_S) tryShowSponsorPrompt();
+        }, 1000);
 
         async function registerServiceWorker() {
             if (!('serviceWorker' in navigator)) {
@@ -507,21 +684,11 @@
                 return false;
             }
             try {
-                // Register the SW at root scope.
-                // The backend must serve /sw.js with:
-                //   Content-Type: application/javascript
-                //   Cache-Control: no-cache
                 var reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
 
-                // navigator.serviceWorker.ready resolves when an active SW
-                // is controlling at least one client. We also need the SW to
-                // be the controller for THIS page specifically.
                 await navigator.serviceWorker.ready;
 
                 if (!navigator.serviceWorker.controller) {
-                    // First-ever registration: the SW just activated but hasn't
-                    // claimed this page yet. clients.claim() in the SW's activate
-                    // handler fires 'controllerchange' on this page.
                     await new Promise(function (resolve) {
                         navigator.serviceWorker.addEventListener(
                             'controllerchange', resolve, { once: true }
@@ -538,9 +705,6 @@
             }
         }
 
-        // Send the latest token to the SW.
-        // The SW will use it for all subsequent /secure-stream/* requests.
-        // This is a zero-cost postMessage — it does NOT touch videoPlayer.src.
         function sendTokenToSW(token) {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) {
                 navigator.serviceWorker.controller.postMessage({
@@ -550,15 +714,11 @@
             }
         }
 
-        // Extract the numeric message_id from a stream URL.
-        // Input:  "https://captian-v1.onrender.com/stream/12345"  or  "/stream/12345"
-        // Output: "12345"
         function extractMessageId(streamUrl) {
             var match = streamUrl.match(/\/stream\/(\d+)/);
             return match ? match[1] : null;
         }
 
-        // ── Token fetching (from /api/get_token) ─────────────────────────────
         async function fetchToken(postId) {
             var res = await fetch(
                 '/api/get_token?video_id=' + encodeURIComponent(postId) + '&_=' + Date.now()
@@ -569,16 +729,6 @@
             return data.token;
         }
 
-        // ════════════════════════════════════════════════════════════════════
-        //  TOKEN REFRESH — postMessage only, ZERO src changes
-        //
-        //  Every 40 seconds we fetch a new token and post it to the SW.
-        //  The SW updates its internal state atomically.
-        //  When the backend force-drops the connection at 50 s, the browser
-        //  auto-retries with a Range header. The SW intercepts this retry,
-        //  uses the already-refreshed token, and the backend accepts it.
-        //  From the player's perspective: nothing happened. No pause. No blink.
-        // ════════════════════════════════════════════════════════════════════
         function startTokenRefresh() {
             stopTokenRefresh();
             tokenRefreshInterval = setInterval(async function () {
@@ -586,11 +736,7 @@
                 try {
                     var newToken = await fetchToken(currentPostId);
                     sendTokenToSW(newToken);
-                    // That's it. No src change. No load(). No currentTime save.
-                    // The video element never knows a token rotation happened.
                 } catch (err) {
-                    // Silent fail — SW will use its last token.
-                    // Token TTL is 60 s; refresh is every 40 s → 20 s grace window.
                     console.warn('[KC] Background token refresh failed silently.');
                 }
             }, 40 * 1000);
@@ -603,7 +749,6 @@
             }
         }
 
-        // ── Notification helper ───────────────────────────────────────────────
         function showNotification(message, type) {
             type = type || 'info';
             notifText.textContent = message;
@@ -617,7 +762,6 @@
             }, type === 'warning' ? 7000 : 4000);
         }
 
-        // ── Real buffer percentage (from videoPlayer.buffered) ────────────────
         function getRealBufferedPercent() {
             var duration = videoPlayer.duration;
             if (!duration || isNaN(duration) || !videoPlayer.buffered.length) return 0;
@@ -630,7 +774,6 @@
         }
 
         function updateRing(pct) {
-            // strokeDashoffset: CIRCUMFERENCE = empty (0%); 0 = full (100%)
             ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - pct / 100);
             ringPercent.textContent = pct + '%';
         }
@@ -646,7 +789,6 @@
             if (bufferRingInterval) { clearInterval(bufferRingInterval); bufferRingInterval = null; }
         }
 
-        // ── Buffer overlay — shown ONLY on genuine 'waiting' events ───────────
         function showBufferOverlay() {
             updateRing(getRealBufferedPercent());
             bufferOverlay.classList.add('visible');
@@ -666,19 +808,17 @@
             updateRing(getRealBufferedPercent());
         }
 
-        // ── Theme management ──────────────────────────────────────────────────
         themeToggle.addEventListener('change', function () {
             document.body.classList.toggle('light-mode');
-            localStorage.setItem('theme', themeToggle.checked ? 'light' : 'dark');
+            storageSet('theme', themeToggle.checked ? 'light' : 'dark');
         });
         function loadTheme() {
-            if (localStorage.getItem('theme') === 'light') {
+            if (storageGet('theme') === 'light') {
                 document.body.classList.add('light-mode');
                 themeToggle.checked = true;
             }
         }
 
-        // ── Ambient background ────────────────────────────────────────────────
         function drawAmbientFrame() {
             if (!player || player.paused || player.ended || !videoPlayer.videoWidth) {
                 cancelAnimationFrame(animationFrameId); return;
@@ -687,7 +827,6 @@
             animationFrameId = requestAnimationFrame(drawAmbientFrame);
         }
 
-        // ── Double-tap skip (YouTube-style) ───────────────────────────────────
         var lastTapTime  = 0;
         var lastTapSide  = null;
         var skipIconTimer= null;
@@ -710,7 +849,7 @@
             var rect  = playerContainer.getBoundingClientRect();
             var touch = e.changedTouches[0];
             var tapY  = touch.clientY - rect.top;
-            if (tapY > rect.height - 60) return; // let Plyr handle control bar
+            if (tapY > rect.height - 60) return;
 
             var now  = Date.now();
             var tapX = touch.clientX - rect.left;
@@ -733,36 +872,142 @@
             }
         }, { passive: false });
 
-        // ════════════════════════════════════════════════════════════════════
-        //  QUALITY SWITCHER — unchanged logic
-        //  Page reload forces backend to drop the old Telegram connection.
-        //  On reload, SW is already registered and ready; a fresh token is
-        //  fetched and posted to SW before the new secureUrl is set.
-        // ════════════════════════════════════════════════════════════════════
         window.changeQuality = function (qualityUrl, qualityLabel) {
             stopTokenRefresh();
             stopRingUpdater();
             clearTimeout(slowInternetTimer);
             var currentTime = player ? player.currentTime : 0;
-            localStorage.setItem('savedUserQuality',   qualityLabel);
-            localStorage.setItem('playbackPosition',   currentTime);
-            localStorage.setItem('savedBaseStreamUrl', qualityUrl);
+            storageSet('savedUserQuality',   qualityLabel);
+            storageSet('playbackPosition',   currentTime);
+            storageSet('savedBaseStreamUrl', qualityUrl);
+            storageSet('kcSwitchKey',        currentKey);
             window.location.reload();
         };
 
-        // ════════════════════════════════════════════════════════════════════
-        //  SETUP PLAYER
-        //
-        //  secureUrl = '/secure-stream/<messageId>'
-        //  This is a VIRTUAL path. The browser will never reach the backend
-        //  with this URL — the Service Worker intercepts every request to it
-        //  and rewrites it to '/stream/<messageId>?token=<currentToken>'.
-        //
-        //  videoPlayer.src is set ONCE and NEVER touched again.
-        //  Token rotations are invisible to the video element.
-        // ════════════════════════════════════════════════════════════════════
+        function parseQualityHeight(label) {
+            var text = String(label);
+            var m = text.match(/(\d{3,4})\s*p/i) || text.match(/(\d+)/);
+            return m ? parseInt(m[1], 10) : 99999;
+        }
+
+        function parseQualitySizeMb(label) {
+            var m = String(label).match(/(\d+(?:\.\d+)?)\s*(GB|MB|KB)/i);
+            if (!m) return 0;
+            var value = parseFloat(m[1]);
+            var unit = m[2].toUpperCase();
+            if (unit === 'GB') return value * 1024;
+            if (unit === 'KB') return value / 1024;
+            return value;
+        }
+
+        function compareQualityLabels(a, b) {
+            var diff = parseQualityHeight(a) - parseQualityHeight(b);
+            if (diff !== 0) return diff;
+            diff = parseQualitySizeMb(a) - parseQualitySizeMb(b);
+            if (diff !== 0) return diff;
+            return String(a).localeCompare(String(b));
+        }
+
+        function toBinaryStringFromBase64Url(raw) {
+            var b64 = String(raw).replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            return atob(b64);
+        }
+
+        function normalizePlayerData(data) {
+            if (!data || typeof data !== 'object') return null;
+            if (!data.stream_links || typeof data.stream_links !== 'object') return null;
+            var clean = {};
+            var count = 0;
+            Object.keys(data.stream_links).forEach(function (label) {
+                var link = data.stream_links[label];
+                if (typeof link === 'string' && /\/stream\/\d+/.test(link)) {
+                    clean[label] = link;
+                    count++;
+                }
+            });
+            if (!count) return null;
+            return {
+                id: data.id,
+                title: typeof data.title === 'string' ? data.title : '',
+                stream_links: clean,
+                current_episode: data.current_episode || '',
+                episode_title: data.episode_title || ''
+            };
+        }
+
+        function decodePlayerData(raw) {
+            try {
+                var bin = toBinaryStringFromBase64Url(raw);
+                var json;
+                if (window.TextDecoder) {
+                    var bytes = new Uint8Array(bin.length);
+                    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    json = new TextDecoder('utf-8').decode(bytes);
+                } else {
+                    json = decodeURIComponent(escape(bin));
+                }
+                return normalizePlayerData(JSON.parse(json));
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function playerCacheKey(postId, season, episode) {
+            return 'kc_pd_' + postId + '_' + (season || '') + '_' + (episode || '');
+        }
+
+        function readPlayerCache(key) {
+            try {
+                var raw = sessionStorage.getItem(key);
+                if (!raw) return null;
+                return normalizePlayerData(JSON.parse(raw));
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function writePlayerCache(key, data) {
+            try {
+                sessionStorage.setItem(key, JSON.stringify(data));
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function stripPdFromUrl() {
+            try {
+                var u = new URL(window.location.href);
+                if (!u.searchParams.has('pd')) return;
+                u.searchParams.delete('pd');
+                history.replaceState(null, '', u.pathname + u.search + u.hash);
+            } catch (_) {}
+        }
+
+        async function resolvePlayerData(postId, season, episode) {
+            var rawPd = new URLSearchParams(window.location.search).get('pd');
+            if (rawPd) {
+                var decoded = decodePlayerData(rawPd);
+                if (decoded) {
+                    if (writePlayerCache(currentKey, decoded)) stripPdFromUrl();
+                    return decoded;
+                }
+                stripPdFromUrl();
+            }
+
+            var cached = readPlayerCache(currentKey);
+            if (cached) return cached;
+
+            var apiUrl = 'https://www.keralacaptain.site/wp-json/keralacaptain/v1/get_player_data?post_id=' + postId;
+            if (season && episode) apiUrl += '&season=' + season + '&episode=' + episode;
+
+            var response = await fetch(apiUrl);
+            if (!response.ok) throw new Error('Video not found or access denied.');
+            return await response.json();
+        }
+
         async function setupPlayer(secureUrl, startTime) {
-            // THE KEY LINE: set src once, never again.
             videoPlayer.src = secureUrl;
             videoPlayer.load();
 
@@ -775,11 +1020,10 @@
 
             player.on('ready', function () {
                 skeletonLoader.style.display = 'none';
-                var savedVolume = localStorage.getItem('playerVolume');
+                var savedVolume = storageGet('playerVolume');
                 if (savedVolume) player.volume = parseFloat(savedVolume);
 
                 if (startTime > 0) {
-                    // Quality-switch resume: seek then play
                     function onFirstCanPlay() {
                         videoPlayer.removeEventListener('canplay', onFirstCanPlay);
                         videoPlayer.currentTime = startTime;
@@ -788,43 +1032,34 @@
                     }
                     videoPlayer.addEventListener('canplay', onFirstCanPlay);
                 } else {
-                    // Fresh load: start token refresh cycle
                     startTokenRefresh();
                 }
             });
 
-            // ── Buffer overlay: genuine stall detection only ──────────────────
             player.on('waiting', function () { showBufferOverlay(); });
             player.on('playing', function () { hideBufferOverlay(); });
             videoPlayer.addEventListener('canplay', function () {
                 if (bufferOverlay.classList.contains('visible')) hideBufferOverlay();
             });
 
-            // ── Standard Plyr events ──────────────────────────────────────────
             player.on('play',         function () { ambientCanvas.classList.add('active');    drawAmbientFrame(); });
-            player.on('pause',        function () { ambientCanvas.classList.remove('active'); cancelAnimationFrame(animationFrameId); });
-            player.on('volumechange', function () { localStorage.setItem('playerVolume', player.volume); });
+            player.on('pause',        function () {
+                ambientCanvas.classList.remove('active');
+                cancelAnimationFrame(animationFrameId);
+                if (!player.ended && watchedSeconds >= PROMPT_MIN_WATCH_S) {
+                    setTimeout(function () {
+                        if (player && player.paused && !player.ended) tryShowSponsorPrompt();
+                    }, 700);
+                }
+            });
+            player.on('volumechange', function () { storageSet('playerVolume', player.volume); });
             player.on('ended',        function () { stopTokenRefresh(); stopRingUpdater(); });
+            player.on('enterfullscreen', function () { hideSponsorPrompt(); });
         }
 
-        // ════════════════════════════════════════════════════════════════════
-        //  MAIN INIT
-        //
-        //  Order matters:
-        //  1. Register SW first  (must control page before video src is set)
-        //  2. Fetch initial token
-        //  3. Post token to SW   (SW is now ready to inject it)
-        //  4. Fetch video metadata from WP API
-        //  5. Extract messageId  from the stream URL
-        //  6. Set videoPlayer.src = '/secure-stream/<messageId>'  (ONCE, ever)
-        //  7. Start token refresh loop (postMessage only, no src changes)
-        // ════════════════════════════════════════════════════════════════════
         async function initializePlayer() {
             loadTheme();
 
-            // ── Step 1: Register Service Worker ─────────────────────────────
-            // Must complete before we set videoPlayer.src, otherwise the first
-            // Range request from the video element won't be intercepted.
             var swReady = await registerServiceWorker();
             if (!swReady) {
                 showNotification('Secure mode limited: Service Worker unavailable.', 'warning');
@@ -842,9 +1077,9 @@
             }
 
             currentPostId = postId;
+            currentKey    = playerCacheKey(postId, season, episode);
 
             try {
-                // ── Step 2 + 3: Fetch initial token and send to SW ───────────
                 var initialToken = '';
                 try {
                     initialToken = await fetchToken(postId);
@@ -854,48 +1089,43 @@
                     showNotification('Token fetch failed. Stream may not load.', 'warning');
                 }
 
-                // ── Step 4: Fetch video metadata from WP API ─────────────────
-                var apiUrl = 'https://www.keralacaptain.site/wp-json/keralacaptain/v1/get_player_data?post_id=' + postId;
-                if (season && episode) apiUrl += '&season=' + season + '&episode=' + episode;
-
-                var response = await fetch(apiUrl);
-                if (!response.ok) throw new Error('Video not found or access denied.');
-                var videoData = await response.json();
+                var videoData = await resolvePlayerData(postId, season, episode);
 
                 var displayTitle = videoData.title || 'Video';
+                currentTitle = videoData.title || '';
                 if (videoData.current_episode) displayTitle += ' - ' + videoData.current_episode;
                 videoTitle.textContent = displayTitle;
+                updateAdLabels(currentTitle);
 
                 var qualities  = videoData.stream_links;
                 var qualityMap = new Map(Object.entries(qualities));
 
-                var sortedLabels = Array.from(qualityMap.keys()).sort(function (a, b) {
-                    return parseInt(b.replace('p', '')) - parseInt(a.replace('p', ''));
-                });
+                var sortedLabels = Array.from(qualityMap.keys()).sort(compareQualityLabels);
 
-                var savedQuality  = localStorage.getItem('savedUserQuality');
-                var savedPosition = parseFloat(localStorage.getItem('playbackPosition')) || 0;
+                var savedQuality  = null;
+                var savedPosition = 0;
+                if (storageGet('kcSwitchKey') === currentKey) {
+                    savedQuality  = storageGet('savedUserQuality');
+                    savedPosition = parseFloat(storageGet('playbackPosition')) || 0;
+                }
+                storageRemove('kcSwitchKey');
+                storageRemove('savedUserQuality');
+
                 var initialLabel  = sortedLabels[0];
                 if (savedQuality && qualityMap.has(savedQuality)) initialLabel = savedQuality;
 
                 var initialBaseUrl = qualityMap.get(initialLabel);
 
-                // ── Step 5: Extract the message_id from the stream URL ────────
-                // Stream URL from WP API: "https://captian-v1.onrender.com/stream/12345"
                 var messageId = extractMessageId(initialBaseUrl);
                 if (!messageId) throw new Error('Cannot parse message_id from stream URL: ' + initialBaseUrl);
 
-                // ── Step 6: Build the secure virtual URL ──────────────────────
-                // '/secure-stream/12345' is intercepted by sw.js.
-                // It is rewritten to '/stream/12345?token=<currentToken>' by the SW.
-                // The <video> element ONLY ever sees '/secure-stream/12345'.
                 var secureUrl = '/secure-stream/' + messageId;
 
-                // ── Render quality buttons ────────────────────────────────────
                 qualityControls.innerHTML = '';
                 sortedLabels.forEach(function (label) {
                     var url = qualityMap.get(label);
                     var btn = document.createElement('button');
+                    btn.type        = 'button';
                     btn.className   = 'quality-btn';
                     btn.textContent = label;
                     btn.onclick     = function () { window.changeQuality(url, label); };
@@ -903,11 +1133,9 @@
                     qualityControls.appendChild(btn);
                 });
 
-                // ── Step 6: Launch the player ─────────────────────────────────
                 await setupPlayer(secureUrl, savedPosition);
 
-                // Clear one-time resume data
-                localStorage.removeItem('playbackPosition');
+                storageRemove('playbackPosition');
 
             } catch (err) {
                 skeletonLoader.innerHTML =
