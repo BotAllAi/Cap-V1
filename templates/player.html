@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>KeralaCaptain - Secure Player</title>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
 
     <style>
@@ -23,9 +22,24 @@
             --card-radius: 16px;
             --transition-fast: 0.2s;
             --transition-medium: 0.4s;
-            --notification-bg: rgba(20, 20, 20, 0.9);
-            --info-color: #3498db;
-            --warning-color: #f39c12;
+            --warning-color: #f5a623;
+            --glass-bg: rgba(34, 34, 40, 0.55);
+            --glass-solid: #25252b;
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-highlight: rgba(255, 255, 255, 0.28);
+            --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            --vglass-bg: rgba(20, 20, 26, 0.62);
+            --vglass-solid: rgba(24, 24, 30, 0.94);
+            --vglass-border: rgba(255, 255, 255, 0.22);
+            --plyr-menu-background: transparent;
+            --plyr-menu-color: #fff;
+            --plyr-menu-radius: 18px;
+            --plyr-menu-arrow-size: 0px;
+            --plyr-menu-border-shadow-color: transparent;
+            --plyr-tooltip-background: rgba(20, 20, 26, 0.85);
+            --plyr-tooltip-color: #fff;
+            --plyr-range-track-height: 5px;
+            --plyr-range-thumb-height: 14px;
         }
 
         body.light-mode {
@@ -34,7 +48,11 @@
             --text-primary: #030303;
             --text-secondary: #606060;
             --border-color: #dddddd;
-            --notification-bg: rgba(240, 240, 240, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-solid: #ffffff;
+            --glass-border: rgba(0, 0, 0, 0.12);
+            --glass-highlight: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -45,14 +63,15 @@
             text-size-adjust: 100%;
         }
 
-        button, a, input[type="button"], input[type="submit"] {
-            outline: none;
+        button, a, input, label, summary {
             -webkit-tap-highlight-color: transparent;
-            -webkit-focus-ring-color: transparent;
         }
-        button:focus, a:focus, button:active, a:active {
+        button:focus:not(:focus-visible), a:focus:not(:focus-visible), input:focus:not(:focus-visible) {
             outline: none;
-            box-shadow: none;
+        }
+        button:focus-visible, a:focus-visible, input:focus-visible, label:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
         }
 
         body {
@@ -61,8 +80,28 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             transition: background-color var(--transition-medium), color var(--transition-medium);
             user-select: none;
+            -webkit-user-select: none;
             overflow-x: hidden;
             line-height: 1.4;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        svg.ic { width: 1em; height: 1em; fill: currentColor; flex-shrink: 0; }
+
+        .kc-glass {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+            -webkit-backdrop-filter: blur(22px) saturate(1.6);
+            backdrop-filter: blur(22px) saturate(1.6);
+        }
+        .kc-vglass {
+            background: var(--vglass-bg);
+            border: 1px solid var(--vglass-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 30px rgba(0, 0, 0, 0.5);
+            -webkit-backdrop-filter: blur(22px) saturate(1.6);
+            backdrop-filter: blur(22px) saturate(1.6);
+            color: #fff;
         }
 
         .container { width: 100%; max-width: 100%; overflow-x: hidden; }
@@ -72,13 +111,16 @@
             display: flex; justify-content: space-between; align-items: center;
             gap: clamp(4px, 2vw, 12px);
             padding: clamp(8px, 2.5vw, 15px);
+            padding-top: calc(clamp(8px, 2.5vw, 15px) + env(safe-area-inset-top, 0px));
         }
         .header-btn {
-            background: transparent; border: none; border-radius: 50%; width: 44px; height: 44px;
+            border-radius: 50%; width: 44px; height: 44px;
             display: flex; align-items: center; justify-content: center; color: var(--text-primary);
-            cursor: pointer; transition: all var(--transition-fast) ease; text-decoration: none; flex-shrink: 0;
+            cursor: pointer; transition: transform var(--transition-fast) ease, background-color var(--transition-fast) ease;
+            text-decoration: none; flex-shrink: 0;
         }
-        .header-btn:hover { background: var(--background-secondary); }
+        .header-btn:hover { background-color: var(--background-secondary); }
+        .header-btn:active { transform: scale(0.92); }
         .header-btn svg { width: 22px; height: 22px; fill: currentColor; }
 
         #video-title {
@@ -90,7 +132,7 @@
 
         .theme-switch-wrapper { flex-shrink: 0; }
         .theme-switch { display: inline-block; height: 30px; position: relative; width: 56px; }
-        .theme-switch input { display: none; }
+        .theme-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
         .slider {
             background-color: var(--background-secondary); bottom: 0; cursor: pointer;
             left: 0; position: absolute; right: 0; top: 0; transition: .4s; border-radius: 34px;
@@ -101,13 +143,14 @@
         }
         input:checked + .slider { background-color: var(--primary-color); }
         input:checked + .slider:before { transform: translateX(26px); }
+        .theme-switch input:focus-visible + .slider { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 
         .video-wrapper { max-width: 1280px; width: 95%; margin: 0 auto; position: relative; }
         .player-container {
             border-radius: var(--card-radius); overflow: hidden;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
             position: relative; background: #000;
-            aspect-ratio: 16 / 9; min-height: 180px;
+            aspect-ratio: 16 / 9; min-height: 0;
         }
         .player-container video { width: 100%; display: block; }
 
@@ -122,78 +165,80 @@
         .skeleton-loader {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            background-color: rgba(0, 0, 0, 0.7);
-            z-index: 100; transition: opacity 0.5s; backdrop-filter: blur(5px);
+            background: radial-gradient(circle at 50% 40%, #1d1d24 0%, #0a0a0d 80%);
+            z-index: 100; transition: opacity 0.5s;
             padding: 10px; text-align: center; overflow-wrap: anywhere;
-            font-size: clamp(13px, 3.6vw, 16px);
+            font-size: clamp(13px, 3.6vw, 16px); color: #fff;
         }
-        .spinner {
-            width: 50px; height: 50px; border: 5px solid rgba(255, 255, 255, 0.3);
-            border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite;
+        .skeleton-loader::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+            transform: translateX(-100%); animation: sk-sweep 1.6s ease-in-out infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes sk-sweep { to { transform: translateX(100%); } }
+        .sk-label { color: rgba(255, 255, 255, 0.75); margin-top: 18px; font-weight: 500; position: relative; z-index: 1; }
+
+        .yt-spinner { width: 54px; height: 54px; animation: yt-rotate 1.4s linear infinite; position: relative; z-index: 1; }
+        .yt-spinner circle {
+            fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round;
+            stroke-dasharray: 90 150; stroke-dashoffset: 0;
+            animation: yt-dash 1.4s ease-in-out infinite;
+        }
+        @keyframes yt-rotate { to { transform: rotate(360deg); } }
+        @keyframes yt-dash {
+            0% { stroke-dasharray: 1 150; stroke-dashoffset: 0; }
+            50% { stroke-dasharray: 90 150; stroke-dashoffset: -35; }
+            100% { stroke-dasharray: 90 150; stroke-dashoffset: -124; }
+        }
 
         #buffer-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            background-color: rgba(0, 0, 0, 0.65);
-            z-index: 50;
-            backdrop-filter: blur(3px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
+            z-index: 4; opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease; visibility: hidden;
         }
-        #buffer-overlay.visible { opacity: 1; pointer-events: none; }
-
+        #buffer-overlay.visible { opacity: 1; visibility: visible; }
+        .buffer-card {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            padding: 16px 22px; border-radius: 22px; max-width: 86%; text-align: center;
+        }
         .ring-wrapper {
-            position: relative; width: 80px; height: 80px;
+            position: relative; width: 64px; height: 64px;
             display: flex; align-items: center; justify-content: center;
-            margin-bottom: 12px;
         }
-        .ring-svg {
-            width: 80px; height: 80px;
-            transform: rotate(-90deg);
-            position: absolute; top: 0; left: 0;
-        }
-        .ring-track { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 6; }
+        .ring-svg { width: 64px; height: 64px; transform: rotate(-90deg); position: absolute; top: 0; left: 0; }
+        .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 5; }
         .ring-fill {
-            fill: none; stroke: var(--primary-color); stroke-width: 6;
-            stroke-linecap: round;
-            stroke-dasharray: 201.06;
-            stroke-dashoffset: 201.06;
+            fill: none; stroke: var(--primary-color); stroke-width: 5; stroke-linecap: round;
+            stroke-dasharray: 175.93; stroke-dashoffset: 175.93;
             transition: stroke-dashoffset 0.35s ease;
-            filter: drop-shadow(0 0 6px var(--primary-color));
         }
         .ring-spin {
-            fill: none; stroke: rgba(255,255,255,0.25); stroke-width: 6;
-            stroke-linecap: round; stroke-dasharray: 40 161.06;
-            animation: ring-rotate 1.1s linear infinite;
+            fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round;
+            stroke-dasharray: 36 139.93; transform-origin: 32px 32px;
+            animation: ring-rotate 1s linear infinite;
         }
-        @keyframes ring-rotate { to { stroke-dashoffset: -201.06; } }
+        @keyframes ring-rotate { to { transform: rotate(360deg); } }
         .ring-percent {
-            position: relative; z-index: 1;
-            font-size: 13px; font-weight: 700; color: #fff;
-            letter-spacing: 0.5px; line-height: 1;
+            position: relative; z-index: 1; font-size: 13px; font-weight: 700; color: #fff;
+            letter-spacing: 0.3px; line-height: 1; font-variant-numeric: tabular-nums;
         }
-        .buffer-label {
-            color: rgba(255,255,255,0.7); font-size: 13px;
-            font-weight: 500; letter-spacing: 0.3px; margin-bottom: 6px;
-        }
+        .buffer-label { color: rgba(255, 255, 255, 0.85); font-size: 13px; font-weight: 500; letter-spacing: 0.3px; }
         .slow-label {
-            color: var(--warning-color); font-size: 12px; margin-top: 6px;
-            opacity: 0; transition: opacity 0.4s; text-align: center; padding: 0 20px;
+            color: var(--warning-color); font-size: 12px; text-align: center;
+            max-height: 0; opacity: 0; overflow: hidden; transition: opacity 0.4s, max-height 0.3s;
         }
-        .slow-label.visible { opacity: 1; }
+        .slow-label.visible { opacity: 1; max-height: 60px; }
 
         .skip-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 21;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5;
             display: flex; justify-content: space-between; align-items: center;
             pointer-events: none; opacity: 0;
         }
         .skip-overlay.active { opacity: 1; transition: opacity 0.1s ease; }
         .skip-icon {
-            color: white; background: rgba(0,0,0,0.55); border-radius: 50%;
-            width: clamp(44px, 12vw, 54px); height: clamp(44px, 12vw, 54px); display: none;
+            color: #fff; border-radius: 50%;
+            width: clamp(46px, 12vw, 56px); height: clamp(46px, 12vw, 56px); display: none;
             flex-direction: column; align-items: center; justify-content: center;
             margin: 0 clamp(14px, 9vw, 50px); animation: skip-pop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
@@ -205,40 +250,154 @@
             to   { transform: scale(1);   opacity: 1; }
         }
 
+        .speed-hud {
+            position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 6;
+            transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 6px;
+            padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        .speed-hud.visible { opacity: 1; transform: translate(-50%, 0); }
+        .speed-hud svg { width: 16px; height: 16px; }
+
+        .kc-captions {
+            position: absolute; left: 50%; bottom: 72px; z-index: 3;
+            transform: translateX(-50%); width: min(92%, 900px);
+            text-align: center; pointer-events: none;
+            font-size: clamp(14px, 3vw, 22px); line-height: 1.35; font-weight: 600; color: #fff;
+            transition: bottom 0.25s ease;
+        }
+        .kc-captions[data-size="small"] { font-size: clamp(12px, 2.3vw, 16px); }
+        .kc-captions[data-size="large"] { font-size: clamp(18px, 4vw, 30px); }
+        .plyr--hide-controls .kc-captions { bottom: 18px; }
+        .kc-captions span {
+            display: inline-block; max-width: 100%; padding: 3px 10px; border-radius: 8px;
+            background: rgba(0, 0, 0, 0.62); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+            overflow-wrap: anywhere; white-space: pre-wrap;
+        }
+        .kc-captions span:empty { display: none; }
+
+        .kc-toast {
+            position: absolute; left: 50%; bottom: 78px; z-index: 7;
+            transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 16px; border-radius: 16px; font-weight: 500;
+            font-size: clamp(12px, 3.6vw, 15px); line-height: 1.35;
+            width: max-content; max-width: min(92%, 520px); text-align: left; overflow-wrap: anywhere;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .plyr--hide-controls .kc-toast { bottom: 24px; }
+        .kc-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .kc-toast svg { width: 18px; height: 18px; color: #4da3ff; }
+        .kc-toast.success svg { color: #34d27b; }
+        .kc-toast.warning svg { color: var(--warning-color); }
+        .kc-toast.error svg { color: #ff5a5f; }
+
+        .kc-error {
+            position: absolute; inset: 0; z-index: 12; display: none;
+            align-items: center; justify-content: center; padding: 12px;
+            background: rgba(8, 8, 12, 0.72);
+        }
+        .kc-error.visible { display: flex; }
+        .kc-error-card {
+            width: min(100%, 440px); max-height: 100%; overflow: auto;
+            padding: clamp(14px, 4vw, 24px); border-radius: 22px; text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+        .kc-error-icon { font-size: 34px; color: #ff5a5f; }
+        .kc-error-title { font-size: clamp(16px, 4.4vw, 20px); font-weight: 700; }
+        .kc-error-msg { font-size: clamp(12px, 3.4vw, 14px); color: rgba(255, 255, 255, 0.78); overflow-wrap: anywhere; }
+        .kc-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+        .kc-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 40px; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+            font: inherit; font-size: 14px; font-weight: 600; color: #fff; text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.12);
+            transition: transform 0.15s ease, background-color 0.2s ease; touch-action: manipulation;
+        }
+        .kc-btn:hover { background: rgba(255, 255, 255, 0.2); }
+        .kc-btn:active { transform: scale(0.95); }
+        .kc-btn.primary { background: var(--primary-color); border-color: rgba(255, 255, 255, 0.35); }
+        .kc-btn.primary:hover { background: #ff1f2b; }
+
         .quality-controls {
             display: flex; justify-content: center; gap: clamp(6px, 2vw, 10px);
             margin-top: clamp(10px, 3vw, 15px); flex-wrap: wrap;
         }
         .quality-btn {
-            background: var(--background-secondary); border: none; border-radius: 20px;
+            border-radius: 999px;
             padding: clamp(8px, 2.4vw, 10px) clamp(12px, 4vw, 18px); min-height: 40px; max-width: 100%;
-            color: var(--text-primary); cursor: pointer; transition: all var(--transition-fast) ease;
+            color: var(--text-primary); cursor: pointer;
+            transition: transform var(--transition-fast) ease, background-color var(--transition-fast) ease, box-shadow var(--transition-fast) ease;
             font-weight: 500; font-family: inherit; font-size: clamp(12px, 3.6vw, 15px);
             line-height: 1.25; text-align: center; overflow-wrap: anywhere;
             touch-action: manipulation;
         }
         .quality-btn:hover { background-color: var(--border-color); }
-        .quality-btn.active { background: var(--primary-color); color: #fff; box-shadow: 0 0 10px var(--primary-glow); }
-
-        #notification {
-            position: fixed; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
-            padding: 10px 16px; border-radius: 8px; font-weight: 500; z-index: 9999;
-            font-size: clamp(12px, 3.6vw, 15px); line-height: 1.35;
-            background: var(--notification-bg); backdrop-filter: blur(10px); color: var(--text-primary);
-            opacity: 0; transition: opacity 0.3s, bottom 0.3s; pointer-events: none;
-            display: flex; align-items: center; gap: 10px;
-            border-left: 5px solid var(--info-color);
-            width: max-content; max-width: min(92vw, 520px); text-align: left;
-            white-space: normal; overflow-wrap: anywhere;
+        .quality-btn:active { transform: scale(0.95); }
+        .quality-btn.active {
+            background: var(--primary-color); color: #fff; border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 12px var(--primary-glow);
         }
-        #notification .icon { flex-shrink: 0; }
-        #notification.show { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); opacity: 1; }
-        #notification.warning { border-left-color: var(--warning-color); }
-        #notification.error   { border-left-color: #e74c3c; }
 
-        .plyr { border-radius: var(--card-radius); z-index: 2; }
-        .plyr--video .plyr__controls { background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding-top: 20px; }
+        .settings-hint {
+            display: none; align-items: center; gap: 8px; width: fit-content; max-width: 100%;
+            margin: clamp(10px, 3vw, 14px) auto 0; padding: 6px 6px 6px 14px; border-radius: 999px;
+            font-size: clamp(12px, 3.4vw, 14px); font-weight: 500; color: var(--text-primary);
+        }
+        .settings-hint.visible { display: flex; }
+        .settings-hint svg { color: var(--primary-color); }
+        .settings-hint span { min-width: 0; overflow-wrap: anywhere; }
+        .settings-hint button {
+            flex-shrink: 0; width: 30px; height: 30px; border: none; border-radius: 50%;
+            background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; transition: transform 0.15s ease;
+        }
+        .settings-hint button:active { transform: scale(0.9); }
+        .plyr [data-plyr="settings"].kc-hint-glow { box-shadow: 0 0 0 2px var(--primary-color); }
+
+        .plyr { border-radius: var(--card-radius); z-index: 2; width: 100%; height: 100%; }
+        .plyr--video .plyr__controls {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+            padding-top: 20px;
+        }
         .plyr__control--overlaid, .plyr--video .plyr__control:hover, .plyr--video .plyr__control[aria-expanded=true] { background: var(--primary-color); }
+        .plyr__control:active { transform: scale(0.92); }
+        .plyr__menu__container {
+            background: var(--vglass-bg); border: 1px solid var(--vglass-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 36px rgba(0, 0, 0, 0.55);
+            -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+            max-height: min(70vh, 360px); overflow-y: auto; overscroll-behavior: contain;
+            max-width: min(86vw, 320px);
+        }
+        .plyr__menu__container::after { display: none; }
+        .plyr__menu__container .plyr__control { color: #fff; border-radius: 10px; }
+        .plyr__menu__container .plyr__control > span { overflow-wrap: anywhere; white-space: normal; }
+        .plyr__menu__container .plyr__control--forward:hover,
+        .plyr__menu__container .plyr__control--back:hover,
+        .plyr__menu__container .plyr__control[role=menuitemradio]:hover { background: rgba(255, 255, 255, 0.14); }
+        .plyr__menu__container .plyr__control--back { margin: 4px; width: calc(100% - 8px); }
+        .plyr__menu__container .plyr__control--back::after { display: none; }
+        .plyr__menu__container .plyr__control--back::before { display: none; }
+
+        .kc-subs-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; }
+        .kc-subs-row > label, .kc-subs-row > .kc-subs-name { font-size: 13px; opacity: 0.85; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+        .kc-subs-seg { display: flex; gap: 4px; }
+        .kc-subs-seg button, .kc-subs-offset button, .kc-subs-file {
+            min-width: 36px; min-height: 36px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08);
+            color: #fff; font: inherit; font-size: 13px; font-weight: 600; touch-action: manipulation;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+        .kc-subs-seg button:active, .kc-subs-offset button:active, .kc-subs-file:active { transform: scale(0.94); }
+        .kc-subs-seg button[aria-pressed="true"] { background: var(--primary-color); border-color: rgba(255, 255, 255, 0.4); }
+        .kc-subs-offset { display: flex; align-items: center; gap: 4px; }
+        .kc-subs-offset output { min-width: 50px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .kc-subs-file { width: calc(100% - 8px); margin: 4px; justify-content: flex-start; padding: 9px 12px; }
+        .kc-subs-file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        .kc-subs-file:focus-within { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .kc-subs-note { padding: 4px 12px 8px; font-size: 12px; opacity: 0.7; overflow-wrap: anywhere; }
 
         .custom-ad-section {
             width: 100%; max-width: 800px; margin: clamp(14px, 4vw, 20px) auto;
@@ -271,6 +430,7 @@
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
             color: #ffffff !important; animation: none;
         }
+        .premium-btn:active { transform: scale(0.97); }
         .badge {
             position: absolute; top: -12px; right: -6px;
             background-color: #ffcc00; color: #000000;
@@ -298,11 +458,8 @@
             position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%;
             width: calc(100% - 16px); max-width: 560px; z-index: 9000;
             display: flex; align-items: center; gap: 8px;
-            padding: 6px 6px 6px 14px; border-radius: 12px;
-            background: var(--notification-bg); color: var(--text-primary);
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            padding: 6px 6px 6px 14px; border-radius: 16px;
+            color: var(--text-primary);
             transform: translate(-50%, -150%); opacity: 0; visibility: hidden;
             transition: transform 0.35s ease, opacity 0.35s ease, visibility 0s linear 0.35s;
         }
@@ -316,9 +473,11 @@
         }
         #sp-open {
             flex-shrink: 0; background: var(--primary-color); color: #fff !important; text-decoration: none;
-            font-size: clamp(12px, 3.5vw, 14px); font-weight: 700; padding: 9px 14px; border-radius: 8px;
+            font-size: clamp(12px, 3.5vw, 14px); font-weight: 700; padding: 9px 14px; border-radius: 999px;
             min-height: 36px; display: inline-flex; align-items: center; touch-action: manipulation;
+            transition: transform 0.15s ease;
         }
+        #sp-open:active { transform: scale(0.95); }
         #sp-close {
             flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 50%;
             background: transparent; color: var(--text-secondary); font-size: 22px; line-height: 1;
@@ -327,68 +486,58 @@
         }
         #sp-close:hover { background: var(--background-secondary); color: var(--text-primary); }
 
-        @media (min-width: 481px) and (max-width: 768px) {
-            .plyr__controls__item { transform: scale(1.05); margin: 0 4px !important; }
+        @media (pointer: coarse), (max-width: 768px) {
+            :root {
+                --plyr-range-track-height: 9px;
+                --plyr-range-thumb-height: 20px;
+            }
+            .plyr__progress input[type=range] { height: 28px; }
+            .plyr__progress { margin-left: calc(var(--plyr-control-spacing, 10px) * 0.5); margin-right: calc(var(--plyr-control-spacing, 10px) * 0.5); }
+            .plyr__controls .plyr__volume { width: auto; min-width: 0; max-width: none; margin-left: 0; }
+            .plyr__controls .plyr__volume input[type=range] { display: none; }
+            .plyr__controls { padding: 18px 6px 6px 6px; }
+            .plyr__controls .plyr__controls__item { margin-left: 2px; }
+            .plyr__controls .plyr__controls__item:first-child { margin-left: 0; }
+            .plyr__time { font-size: 12px; padding: 0 2px; }
         }
         @media (max-width: 480px) {
-            .plyr__controls { padding: 18px 6px 8px 6px !important; }
-            .plyr__controls .plyr__controls__item { margin: 0 2px !important; }
             .plyr__control { padding: 8px; }
-            .plyr__time { font-size: 12px; }
-            .plyr__volume { min-width: 50px; max-width: 70px; }
-            .ring-wrapper, .ring-svg { width: 64px; height: 64px; }
+            .ring-wrapper, .ring-svg { width: 56px; height: 56px; }
+            .kc-captions { bottom: 64px; }
         }
-        @media (max-width: 340px) {
-            .plyr__volume { display: none; }
+        @media (min-width: 600px) and (max-width: 768px) {
+            .plyr__controls .plyr__volume input[type=range] { display: block; width: 56px; min-width: 56px; height: 20px; --plyr-range-track-height: 4px; --plyr-range-thumb-height: 12px; }
+        }
+        @media (max-width: 600px) {
+            .kc-error { padding: 8px; }
+            .kc-error-card { padding: 12px 10px; gap: 6px; border-radius: 18px; }
+            .kc-error-icon { display: none; }
+            .kc-error-title { font-size: 16px; }
+            .kc-error-msg { font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+            .kc-error-actions { flex-wrap: nowrap; gap: 6px; margin-top: 2px; width: 100%; }
+            .kc-btn { min-height: 36px; padding: 6px 8px; font-size: 12px; flex: 1 1 auto; white-space: nowrap; }
+        }
+        @media (orientation: landscape) and (max-height: 520px) {
+            .video-wrapper { width: min(95%, calc((100vh - 72px) * 16 / 9)); }
+            .video-header { margin-bottom: 6px; padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: 4px; }
+            #video-title { font-size: 15px; }
+        }
+        .plyr--fullscreen-active .kc-captions, .plyr--fullscreen-fallback .kc-captions { bottom: 84px; }
+        .plyr--fullscreen-active.plyr--hide-controls .kc-captions, .plyr--fullscreen-fallback.plyr--hide-controls .kc-captions { bottom: 28px; }
+
+        @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+            .kc-glass { background: var(--glass-solid); }
+            .kc-vglass, .plyr__menu__container { background: var(--vglass-solid); }
+            .kc-error { background: rgba(8, 8, 12, 0.92); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            .yt-spinner, .ring-spin { animation: yt-rotate 2s linear infinite !important; animation-duration: 2s !important; animation-iteration-count: infinite !important; }
         }
     </style>
 </head>
 <body>
-
-    <script>
-    (function () {
-        'use strict';
-        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
-        document.addEventListener('keydown', function (e) {
-            if (e.keyCode === 123) { e.preventDefault(); return false; }
-            if (e.ctrlKey && e.shiftKey && ['I','C','J','K'].includes(String.fromCharCode(e.keyCode))) {
-                e.preventDefault(); return false;
-            }
-            if (e.ctrlKey && ['U','S'].includes(String.fromCharCode(e.keyCode))) {
-                e.preventDefault(); return false;
-            }
-        });
-
-        function triggerSecurityViolation() {
-            document.querySelectorAll('video').forEach(function(v) {
-                try { v.pause(); v.src = ''; } catch (_) {}
-            });
-            document.body.innerHTML = [
-                '<div style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0f0f0f;',
-                'display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;">',
-                '<div style="background:#c0392b;padding:40px 60px;border-radius:12px;text-align:center;max-width:500px;">',
-                '<svg width="64" height="64" viewBox="0 0 24 24" fill="#fff" style="margin-bottom:16px">',
-                '<path d="M12 2L1 21h22L12 2zm0 3.5L20.5 19h-17L12 5.5zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>',
-                '<h2 style="color:#fff;font-size:22px;font-family:sans-serif;margin-bottom:12px;">Security Violation</h2>',
-                '<p style="color:rgba(255,255,255,0.85);font-family:sans-serif;font-size:15px;line-height:1.6;">',
-                'Developer Tools are not permitted.<br>Close DevTools and refresh to continue.</p>',
-                '</div></div>'
-            ].join('');
-        }
-
-        var _devOpen = false;
-        setInterval(function () {
-            var t = performance.now();
-            (function () {}['constructor']('debugger')());
-            if (performance.now() - t > 100 && !_devOpen) { _devOpen = true; triggerSecurityViolation(); }
-        }, 1000);
-        setInterval(function () {
-            if ((window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) && !_devOpen) {
-                _devOpen = true; triggerSecurityViolation();
-            }
-        }, 1500);
-    })();
-    </script>
 
     <div class="container">
         <header class="video-header">
@@ -398,7 +547,7 @@
             <h1 id="video-title">Loading...</h1>
             <div class="theme-switch-wrapper">
                 <label class="theme-switch" for="theme-toggle">
-                    <input type="checkbox" id="theme-toggle" />
+                    <input type="checkbox" id="theme-toggle" aria-label="Light mode" />
                     <span class="slider round"></span>
                 </label>
             </div>
@@ -408,25 +557,24 @@
             <div class="player-container" id="player-container">
 
                 <div class="skeleton-loader" id="skeleton-loader">
-                    <div class="spinner"></div>
-                    <div style="color: var(--text-secondary); margin-top: 20px; font-weight: 500;">
-                        Securing Connection...
-                    </div>
+                    <svg class="yt-spinner" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg>
+                    <div class="sk-label">Securing Connection...</div>
                 </div>
 
-                <div id="buffer-overlay">
-                    <div class="ring-wrapper">
-                        <svg class="ring-svg" viewBox="0 0 80 80">
-                            <circle class="ring-track" cx="40" cy="40" r="32"/>
-                            <circle class="ring-spin" cx="40" cy="40" r="32"
-                                    stroke-dasharray="40 161.06" stroke-dashoffset="0"/>
-                            <circle class="ring-fill" id="ring-fill" cx="40" cy="40" r="32"/>
-                        </svg>
-                        <span class="ring-percent" id="ring-percent">0%</span>
-                    </div>
-                    <div class="buffer-label">Buffering...</div>
-                    <div class="slow-label" id="slow-label">
-                        Slow connection detected.<br>Check your internet or refresh.
+                <div id="buffer-overlay" aria-live="polite">
+                    <div class="buffer-card kc-vglass">
+                        <div class="ring-wrapper">
+                            <svg class="ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+                                <circle class="ring-track" cx="32" cy="32" r="28"/>
+                                <circle class="ring-fill" id="ring-fill" cx="32" cy="32" r="28"/>
+                                <circle class="ring-spin" cx="32" cy="32" r="28"/>
+                            </svg>
+                            <span class="ring-percent" id="ring-percent">0%</span>
+                        </div>
+                        <div class="buffer-label">Buffering...</div>
+                        <div class="slow-label" id="slow-label">
+                            Slow connection detected.<br>Check your internet or refresh.
+                        </div>
                     </div>
                 </div>
 
@@ -435,22 +583,53 @@
                 <video id="video-player" playsinline preload="auto"></video>
 
                 <div class="skip-overlay" id="skip-overlay">
-                    <div class="skip-icon" id="rewind-icon">
+                    <div class="skip-icon kc-vglass" id="rewind-icon">
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path d="M11.99 5V1l-5 4 5 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H3.99c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
                         </svg>
                         <span>10s</span>
                     </div>
-                    <div class="skip-icon" id="forward-icon">
+                    <div class="skip-icon kc-vglass" id="forward-icon">
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12.01 5V1l5 4-5 4V6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/>
                         </svg>
                         <span>10s</span>
                     </div>
                 </div>
+
+                <div class="speed-hud kc-vglass" id="speed-hud" aria-hidden="true">
+                    <span>2x Speed</span>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+                </div>
+
+                <div class="kc-captions" id="kc-captions" data-size="medium" aria-live="off"><span></span></div>
+
+                <div class="kc-toast kc-vglass" id="notification" role="status" aria-live="polite">
+                    <svg id="notification-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    <span id="notification-text"></span>
+                </div>
+
+                <div class="kc-error" id="kc-error" role="alertdialog" aria-labelledby="kc-error-title" aria-describedby="kc-error-msg">
+                    <div class="kc-error-card kc-vglass">
+                        <svg class="kc-error-icon" id="kc-error-icon" viewBox="0 0 24 24" fill="currentColor" width="34" height="34"><path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+                        <div class="kc-error-title" id="kc-error-title">Something went wrong</div>
+                        <div class="kc-error-msg" id="kc-error-msg"></div>
+                        <div class="kc-error-actions">
+                            <button type="button" class="kc-btn primary" id="kc-error-retry">Retry</button>
+                            <a class="kc-btn" id="kc-error-site" href="https://www.keralacaptain.site" rel="noopener">Reload from Site</a>
+                            <a class="kc-btn" id="kc-error-home" href="https://www.keralacaptain.site" rel="noopener">Go to Home</a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="quality-controls" id="quality-controls"></div>
+
+            <div class="settings-hint kc-glass" id="settings-hint" role="note">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.03 7.03 0 00-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.48.48 0 00-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 00-.59.22L2.74 8.87a.47.47 0 00.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>
+                <span>New: Quality &amp; Subtitles are now in Settings</span>
+                <button type="button" id="settings-hint-close" aria-label="Dismiss hint">&times;</button>
+            </div>
         </div>
 
         <div class="custom-ad-section">
@@ -480,16 +659,11 @@
         </div>
     </div>
 
-    <div id="sponsor-prompt" role="dialog" aria-live="polite" aria-label="Sponsored message">
+    <div id="sponsor-prompt" class="kc-glass" role="dialog" aria-live="polite" aria-label="Sponsored message">
         <span id="sp-text">Enjoying this? Support us</span>
         <a id="sp-open" href="https://directyp.org/4/ddd9f6414d3a0f0fc96a0738906c05e9"
            target="_blank" rel="noopener nofollow sponsored">Open</a>
         <button id="sp-close" type="button" aria-label="Dismiss">&times;</button>
-    </div>
-
-    <div id="notification">
-        <span class="icon"><i id="notification-icon" class="fas fa-info-circle"></i></span>
-        <span id="notification-text"></span>
     </div>
 
     <script src="https://prototypesorting.com/62/2d/7a/622d7aecc37b15a260bdb0db3861e9da.js"></script>
@@ -500,6 +674,14 @@
         'use strict';
 
         var AD_URL = 'https://directyp.org/4/ddd9f6414d3a0f0fc96a0738906c05e9';
+        var SITE_URL = 'https://www.keralacaptain.site';
+        var HOLD_MS = 300;
+        var HOLD_RATE = 2;
+        var SEEK_STEP = 10;
+        var POS_PREFIX = 'kc_pos_';
+        var POS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+        var POS_MAX_ITEMS = 40;
+        var LEGACY_KEYS = ['kcSwitchKey', 'playbackPosition', 'savedUserQuality', 'savedBaseStreamUrl'];
 
         var viewerId = null;
         try { viewerId = localStorage.getItem('kc_viewer_id'); } catch (_) {}
@@ -509,7 +691,7 @@
         }
 
         function sendHeartbeat() {
-            fetch('/api/ping?vid=' + viewerId).catch(function(e) {});
+            fetch('/api/ping?vid=' + viewerId).catch(function () {});
         }
         sendHeartbeat();
         setInterval(sendHeartbeat, 30000);
@@ -527,10 +709,22 @@
         var skipOverlay     = document.getElementById('skip-overlay');
         var rewindIcon      = document.getElementById('rewind-icon');
         var forwardIcon     = document.getElementById('forward-icon');
+        var speedHud        = document.getElementById('speed-hud');
+        var captionsLayer   = document.getElementById('kc-captions');
+        var captionsText    = captionsLayer.querySelector('span');
         var playerContainer = document.getElementById('player-container');
         var notif           = document.getElementById('notification');
         var notifText       = document.getElementById('notification-text');
         var notifIcon       = document.getElementById('notification-icon');
+        var errorLayer      = document.getElementById('kc-error');
+        var errorIcon       = document.getElementById('kc-error-icon');
+        var errorTitle      = document.getElementById('kc-error-title');
+        var errorMsg        = document.getElementById('kc-error-msg');
+        var errorRetry      = document.getElementById('kc-error-retry');
+        var errorSite       = document.getElementById('kc-error-site');
+        var errorHome       = document.getElementById('kc-error-home');
+        var settingsHint    = document.getElementById('settings-hint');
+        var settingsHintX   = document.getElementById('settings-hint-close');
         var adBtn1          = document.getElementById('ad-btn-1');
         var adBtn2          = document.getElementById('ad-btn-2');
         var adBadge1        = document.getElementById('ad-badge-1');
@@ -545,14 +739,30 @@
         var ambientCtx      = ambientCanvas.getContext('2d');
 
         var currentPostId        = null;
+        var currentSeason        = '';
+        var currentEpisode       = '';
         var currentKey           = '';
         var currentTitle         = '';
         var tokenRefreshInterval = null;
-        var RING_CIRCUMFERENCE   = 201.06;
+        var RING_CIRCUMFERENCE   = 175.93;
         var SLOW_INTERNET_MS     = 6000;
         var slowInternetTimer    = null;
+        var stallTimer           = null;
         var bufferRingInterval   = null;
         var notifDismissTimer    = null;
+        var positionTimer        = null;
+
+        var qualityModel         = [];
+        var qualityByValue       = {};
+        var qualityByLabel       = {};
+        var activeLabel          = null;
+        var activeMessageId      = null;
+        var switchGeneration     = 0;
+        var switching            = false;
+        var lastKnownTime        = 0;
+        var wantPlaying          = false;
+        var errorMode            = null;
+        var initRunning          = false;
 
         var promptShown          = false;
         var promptHideTimer      = null;
@@ -563,6 +773,14 @@
         var PROMPT_DISMISS_MS    = 60 * 60 * 1000;
         var PROMPT_CLICK_MS      = 3 * 60 * 60 * 1000;
 
+        var ICON_PATHS = {
+            info: 'M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+            success: 'M12 2a10 10 0 100 20 10 10 0 000-20zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+            warning: 'M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z',
+            error: 'M12 2a10 10 0 100 20 10 10 0 000-20zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z',
+            offline: 'M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0012 4zM2.92 9.07A14.8 14.8 0 0112 6c3.34 0 6.46 1.1 9.08 3.07L12 18.17 2.92 9.07z'
+        };
+
         function storageGet(key) {
             try { return localStorage.getItem(key); } catch (_) { return null; }
         }
@@ -572,10 +790,31 @@
         function storageRemove(key) {
             try { localStorage.removeItem(key); } catch (_) {}
         }
+        function sessionGet(key) {
+            try { return sessionStorage.getItem(key); } catch (_) { return null; }
+        }
+        function sessionSet(key, value) {
+            try { sessionStorage.setItem(key, value); return true; } catch (_) { return false; }
+        }
+
+        LEGACY_KEYS.forEach(storageRemove);
+
+        function escapeHtml(text) {
+            return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
 
         function truncateTitle(title, max) {
             title = String(title || '').replace(/\s+/g, ' ').trim();
-            return title.length > max ? title.slice(0, max - 1).trim() + '\u2026' : title;
+            return title.length > max ? title.slice(0, max - 1).trim() + '…' : title;
+        }
+
+        function formatClock(seconds) {
+            seconds = Math.max(0, Math.floor(seconds || 0));
+            var h = Math.floor(seconds / 3600);
+            var m = Math.floor((seconds % 3600) / 60);
+            var s = seconds % 60;
+            function two(n) { return n < 10 ? '0' + n : String(n); }
+            return h ? h + ':' + two(m) + ':' + two(s) : m + ':' + two(s);
         }
 
         function pickIndex(length, slot, avoid) {
@@ -614,8 +853,8 @@
         var PROMPT_TEXTS = [
             'Enjoying {t}? Support us with a sponsor visit',
             'Like {t}? Help keep it free',
-            'Thanks for watching {t} \u2014 sponsor link',
-            'Support free movies \u2014 optional sponsor link'
+            'Thanks for watching {t} — sponsor link',
+            'Support free movies — optional sponsor link'
         ];
 
         function updateAdLabels(title) {
@@ -678,27 +917,31 @@
             if (watchedSeconds === PROMPT_AUTO_WATCH_S) tryShowSponsorPrompt();
         }, 1000);
 
+        function kcError(kind, message, status) {
+            var err = new Error(message);
+            err.kind = kind;
+            err.status = status || 0;
+            return err;
+        }
+
+        function isNetworkFailure(err) {
+            return !!err && (err.name === 'TypeError' || err.kind === 'network');
+        }
+
         async function registerServiceWorker() {
             if (!('serviceWorker' in navigator)) {
                 console.warn('[KC] Service Worker API not available in this browser.');
                 return false;
             }
             try {
-                var reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-
+                await navigator.serviceWorker.register('/sw.js', { scope: '/' });
                 await navigator.serviceWorker.ready;
-
                 if (!navigator.serviceWorker.controller) {
                     await new Promise(function (resolve) {
-                        navigator.serviceWorker.addEventListener(
-                            'controllerchange', resolve, { once: true }
-                        );
+                        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
                     });
                 }
-
-                console.info('[KC] Service Worker active — seamless token mode enabled.');
                 return true;
-
             } catch (err) {
                 console.error('[KC] SW registration failed:', err);
                 return false;
@@ -707,38 +950,40 @@
 
         function sendTokenToSW(token) {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-                navigator.serviceWorker.controller.postMessage({
-                    type:  'SET_TOKEN',
-                    token: token,
-                });
+                navigator.serviceWorker.controller.postMessage({ type: 'SET_TOKEN', token: token });
             }
         }
 
         function extractMessageId(streamUrl) {
-            var match = streamUrl.match(/\/stream\/(\d+)/);
+            var match = String(streamUrl).match(/\/stream\/(\d+)/);
             return match ? match[1] : null;
         }
 
         async function fetchToken(postId) {
-            var res = await fetch(
-                '/api/get_token?video_id=' + encodeURIComponent(postId) + '&_=' + Date.now()
-            );
-            if (!res.ok) throw new Error('Token endpoint returned ' + res.status);
-            var data = await res.json();
-            if (!data || !data.token) throw new Error('Token missing in API response');
+            var res;
+            try {
+                res = await fetch('/api/get_token?video_id=' + encodeURIComponent(postId) + '&_=' + Date.now());
+            } catch (err) {
+                throw kcError('network', 'Network request failed.');
+            }
+            if (res.status === 503) throw kcError('busy', 'Server is at its bandwidth limit.', 503);
+            if (!res.ok) throw kcError('token', 'Token endpoint returned ' + res.status, res.status);
+            var data = await res.json().catch(function () { return null; });
+            if (!data || !data.token) throw kcError('token', 'Token missing in API response', res.status);
             return data.token;
+        }
+
+        async function refreshToken() {
+            var token = await fetchToken(currentPostId);
+            sendTokenToSW(token);
+            return token;
         }
 
         function startTokenRefresh() {
             stopTokenRefresh();
             tokenRefreshInterval = setInterval(async function () {
                 if (!currentPostId) return;
-                try {
-                    var newToken = await fetchToken(currentPostId);
-                    sendTokenToSW(newToken);
-                } catch (err) {
-                    console.warn('[KC] Background token refresh failed silently.');
-                }
+                try { await refreshToken(); } catch (err) { console.warn('[KC] Background token refresh failed silently.'); }
             }, 40 * 1000);
         }
 
@@ -749,22 +994,36 @@
             }
         }
 
-        function showNotification(message, type) {
+        function layerParent() {
+            return player && player.elements && player.elements.container ? player.elements.container : playerContainer;
+        }
+
+        function mountOverlays() {
+            var host = layerParent();
+            [bufferOverlay, skipOverlay, speedHud, captionsLayer, notif, errorLayer].forEach(function (el) {
+                if (el.parentNode !== host) host.appendChild(el);
+            });
+        }
+
+        function showNotification(message, type, duration) {
             type = type || 'info';
             notifText.textContent = message;
-            notif.className = 'show' + (type !== 'info' ? ' ' + type : '');
-            notifIcon.className = type === 'warning'
-                ? 'fas fa-exclamation-triangle'
-                : type === 'error' ? 'fas fa-times-circle' : 'fas fa-info-circle';
+            notif.className = 'kc-toast kc-vglass show' + (type !== 'info' ? ' ' + type : '');
+            var path = notifIcon.querySelector('path');
+            if (!path) {
+                path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                notifIcon.appendChild(path);
+            }
+            path.setAttribute('d', ICON_PATHS[type] || ICON_PATHS.info);
             clearTimeout(notifDismissTimer);
             notifDismissTimer = setTimeout(function () {
                 notif.classList.remove('show');
-            }, type === 'warning' ? 7000 : 4000);
+            }, duration || (type === 'warning' || type === 'error' ? 7000 : 3500));
         }
 
         function getRealBufferedPercent() {
             var duration = videoPlayer.duration;
-            if (!duration || isNaN(duration) || !videoPlayer.buffered.length) return 0;
+            if (!duration || isNaN(duration) || !isFinite(duration) || !videoPlayer.buffered.length) return 0;
             var maxEnd = 0;
             for (var i = 0; i < videoPlayer.buffered.length; i++) {
                 var end = videoPlayer.buffered.end(i);
@@ -780,9 +1039,7 @@
 
         function startRingUpdater() {
             stopRingUpdater();
-            bufferRingInterval = setInterval(function () {
-                updateRing(getRealBufferedPercent());
-            }, 300);
+            bufferRingInterval = setInterval(function () { updateRing(getRealBufferedPercent()); }, 300);
         }
 
         function stopRingUpdater() {
@@ -790,6 +1047,7 @@
         }
 
         function showBufferOverlay() {
+            if (errorMode) return;
             updateRing(getRealBufferedPercent());
             bufferOverlay.classList.add('visible');
             startRingUpdater();
@@ -798,6 +1056,12 @@
                 slowLabel.classList.add('visible');
                 showNotification('Slow internet detected. Check your connection or refresh.', 'warning');
             }, SLOW_INTERNET_MS);
+            clearTimeout(stallTimer);
+            stallTimer = setTimeout(function () {
+                if (bufferOverlay.classList.contains('visible') && !navigator.onLine) {
+                    showFailure({ kind: 'offline' });
+                }
+            }, 12000);
         }
 
         function hideBufferOverlay() {
@@ -805,11 +1069,12 @@
             stopRingUpdater();
             slowLabel.classList.remove('visible');
             clearTimeout(slowInternetTimer);
+            clearTimeout(stallTimer);
             updateRing(getRealBufferedPercent());
         }
 
         themeToggle.addEventListener('change', function () {
-            document.body.classList.toggle('light-mode');
+            document.body.classList.toggle('light-mode', themeToggle.checked);
             storageSet('theme', themeToggle.checked ? 'light' : 'dark');
         });
         function loadTheme() {
@@ -823,8 +1088,57 @@
             if (!player || player.paused || player.ended || !videoPlayer.videoWidth) {
                 cancelAnimationFrame(animationFrameId); return;
             }
-            ambientCtx.drawImage(videoPlayer, 0, 0, ambientCanvas.width, ambientCanvas.height);
+            try { ambientCtx.drawImage(videoPlayer, 0, 0, ambientCanvas.width, ambientCanvas.height); } catch (_) {}
             animationFrameId = requestAnimationFrame(drawAmbientFrame);
+        }
+
+        var FAILURES = {
+            offline: { title: 'You are offline', msg: 'The connection dropped. Check your internet. Playback resumes from where you stopped once you are back online.', icon: 'offline' },
+            network: { title: 'Network problem', msg: 'We could not reach the server. Check your connection and retry.', icon: 'offline' },
+            missing: { title: 'Link missing or expired', msg: 'This video link is missing, corrupted or has expired. Reload it from the site to get a fresh one.', icon: 'warning' },
+            busy: { title: 'Server is busy', msg: 'The server has reached its streaming limit for now. Please try again in a few minutes.', icon: 'warning' },
+            invalid: { title: 'Stream unavailable', msg: 'This stream could not be played. It may have been removed or is not in a supported format.', icon: 'error' },
+            token: { title: 'Secure connection failed', msg: 'We could not get a secure playback token. Retry in a moment.', icon: 'warning' }
+        };
+
+        function siteLinkForCurrent() {
+            var url = SITE_URL + '/player/?id=' + encodeURIComponent(currentPostId || '');
+            if (currentSeason && currentEpisode) url += '&s=' + encodeURIComponent(currentSeason) + '&e=' + encodeURIComponent(currentEpisode);
+            return currentPostId ? url : SITE_URL;
+        }
+
+        function showFailure(err) {
+            var kind = err && err.kind && FAILURES[err.kind] ? err.kind : 'network';
+            if (kind === 'network' && !navigator.onLine) kind = 'offline';
+            var info = FAILURES[kind];
+            errorMode = kind;
+            hideBufferOverlay();
+            stopRingUpdater();
+            skeletonLoader.style.display = 'none';
+            mountOverlays();
+            errorTitle.textContent = info.title;
+            errorMsg.textContent = info.msg;
+            var path = errorIcon.querySelector('path');
+            path.setAttribute('d', ICON_PATHS[info.icon]);
+            errorSite.href = siteLinkForCurrent();
+            errorLayer.classList.add('visible');
+            if (player && !player.paused) { try { player.pause(); } catch (_) {} }
+            setTimeout(function () { errorRetry.focus({ preventScroll: true }); }, 30);
+        }
+
+        function hideFailure() {
+            errorMode = null;
+            errorLayer.classList.remove('visible');
+        }
+
+        async function diagnoseStreamFailure() {
+            if (!navigator.onLine) return { kind: 'offline' };
+            try {
+                await fetchToken(currentPostId || 'diag');
+            } catch (err) {
+                return { kind: err.kind || 'network' };
+            }
+            return { kind: 'invalid' };
         }
 
         var lastTapTime  = 0;
@@ -845,44 +1159,118 @@
             }, 600);
         }
 
-        playerContainer.addEventListener('touchend', function (e) {
-            var rect  = playerContainer.getBoundingClientRect();
-            var touch = e.changedTouches[0];
-            var tapY  = touch.clientY - rect.top;
-            if (tapY > rect.height - 60) return;
+        function controlsHeight(host) {
+            var controls = player && player.elements && player.elements.controls;
+            var h = controls ? controls.getBoundingClientRect().height : 0;
+            return Math.max(56, h + 6);
+        }
 
-            var now  = Date.now();
-            var tapX = touch.clientX - rect.left;
-            var side = tapX < rect.width / 2 ? 'left' : 'right';
+        function inControlArea(event, host) {
+            if (event.target && event.target.closest && event.target.closest('.plyr__controls, .plyr__menu, .kc-error, .plyr__control--overlaid')) return true;
+            var rect = host.getBoundingClientRect();
+            var visible = !host.classList.contains('plyr--hide-controls');
+            return visible && event.clientY > rect.bottom - controlsHeight(host);
+        }
 
-            if (now - lastTapTime < 300 && lastTapSide === side) {
-                e.preventDefault();
-                if (side === 'left') {
-                    videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - 10);
-                    flashSkipIcon('left');
-                } else {
-                    videoPlayer.currentTime = Math.min(
-                        videoPlayer.duration || Infinity, videoPlayer.currentTime + 10
-                    );
-                    flashSkipIcon('right');
+        function zoneOf(clientX, host) {
+            var rect = host.getBoundingClientRect();
+            var ratio = (clientX - rect.left) / rect.width;
+            if (ratio < 0.35) return 'left';
+            if (ratio > 0.65) return 'right';
+            return 'center';
+        }
+
+        var holdTimer = null;
+        var holdActive = false;
+        var holdPointer = null;
+        var holdStart = null;
+        var savedRate = 1;
+        var suppressClickUntil = 0;
+
+        function beginHold(side) {
+            if (!player || videoPlayer.paused || videoPlayer.ended || switching || errorMode) return;
+            holdActive = true;
+            savedRate = videoPlayer.playbackRate || 1;
+            videoPlayer.playbackRate = HOLD_RATE;
+            speedHud.classList.add('visible');
+        }
+
+        function endHold() {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            holdPointer = null;
+            holdStart = null;
+            if (!holdActive) return;
+            holdActive = false;
+            videoPlayer.playbackRate = savedRate;
+            speedHud.classList.remove('visible');
+            suppressClickUntil = Date.now() + 450;
+        }
+
+        function bindGestures(host) {
+            host.addEventListener('pointerdown', function (event) {
+                suppressClickUntil = 0;
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+                if (inControlArea(event, host)) return;
+                var zone = zoneOf(event.clientX, host);
+                if (zone === 'center') return;
+                holdPointer = event.pointerId;
+                holdStart = { x: event.clientX, y: event.clientY };
+                clearTimeout(holdTimer);
+                holdTimer = setTimeout(function () { beginHold(zone); }, HOLD_MS);
+            });
+            host.addEventListener('pointermove', function (event) {
+                if (holdPointer !== event.pointerId || !holdStart || holdActive) return;
+                if (Math.abs(event.clientX - holdStart.x) > 12 || Math.abs(event.clientY - holdStart.y) > 12) {
+                    clearTimeout(holdTimer);
+                    holdTimer = null;
+                    holdStart = null;
                 }
-                lastTapTime = 0; lastTapSide = null;
-            } else {
-                lastTapTime = now; lastTapSide = side;
-            }
-        }, { passive: false });
+            });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (type) {
+                host.addEventListener(type, function (event) {
+                    if (holdPointer !== null && event.pointerId !== holdPointer) return;
+                    endHold();
+                });
+            });
+            window.addEventListener('blur', endHold);
+            document.addEventListener('visibilitychange', function () { if (document.hidden) endHold(); });
+            host.addEventListener('contextmenu', function (event) {
+                if (holdTimer || holdActive) event.preventDefault();
+            });
+            host.addEventListener('click', function (event) {
+                if (Date.now() < suppressClickUntil) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                }
+            }, true);
 
-        window.changeQuality = function (qualityUrl, qualityLabel) {
-            stopTokenRefresh();
-            stopRingUpdater();
-            clearTimeout(slowInternetTimer);
-            var currentTime = player ? player.currentTime : 0;
-            storageSet('savedUserQuality',   qualityLabel);
-            storageSet('playbackPosition',   currentTime);
-            storageSet('savedBaseStreamUrl', qualityUrl);
-            storageSet('kcSwitchKey',        currentKey);
-            window.location.reload();
-        };
+            host.addEventListener('touchend', function (event) {
+                if (holdActive || Date.now() < suppressClickUntil) return;
+                if (event.target && event.target.closest && event.target.closest('.plyr__controls, .plyr__menu, .kc-error')) return;
+                var touch = event.changedTouches[0];
+                var rect = host.getBoundingClientRect();
+                var visible = !host.classList.contains('plyr--hide-controls');
+                if (visible && touch.clientY > rect.bottom - controlsHeight(host)) return;
+                if (touch.clientY > rect.bottom - 60) return;
+
+                var now  = Date.now();
+                var side = (touch.clientX - rect.left) < rect.width / 2 ? 'left' : 'right';
+
+                if (now - lastTapTime < 300 && lastTapSide === side) {
+                    event.preventDefault();
+                    if (side === 'left') {
+                        videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - SEEK_STEP);
+                    } else {
+                        videoPlayer.currentTime = Math.min(videoPlayer.duration || Infinity, videoPlayer.currentTime + SEEK_STEP);
+                    }
+                    flashSkipIcon(side);
+                    lastTapTime = 0; lastTapSide = null;
+                } else {
+                    lastTapTime = now; lastTapSide = side;
+                }
+            }, { passive: false });
+        }
 
         function parseQualityHeight(label) {
             var text = String(label);
@@ -906,6 +1294,157 @@
             diff = parseQualitySizeMb(a) - parseQualitySizeMb(b);
             if (diff !== 0) return diff;
             return String(a).localeCompare(String(b));
+        }
+
+        function buildQualityModel(streamLinks) {
+            var labels = Object.keys(streamLinks).sort(compareQualityLabels);
+            var used = {};
+            qualityModel = [];
+            qualityByValue = {};
+            qualityByLabel = {};
+            labels.forEach(function (label) {
+                var value = parseQualityHeight(label);
+                if (value === 99999) value = 1;
+                while (used[value]) value++;
+                used[value] = true;
+                var entry = { label: label, value: value, messageId: extractMessageId(streamLinks[label]) };
+                qualityModel.push(entry);
+                qualityByValue[value] = entry;
+                qualityByLabel[label] = entry;
+            });
+            return qualityModel;
+        }
+
+        function shortQualityName(label) {
+            var m = String(label).match(/\d{3,4}\s*p/i);
+            return m ? m[0].replace(/\s+/g, '') : String(label).trim();
+        }
+
+        function syncQualityUI() {
+            Array.prototype.forEach.call(qualityControls.children, function (btn) {
+                var on = btn.getAttribute('data-label') === activeLabel;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            if (player && activeLabel && qualityByLabel[activeLabel]) {
+                var menu = player.elements && player.elements.settings && player.elements.settings.panels && player.elements.settings.panels.quality;
+                if (menu) {
+                    var value = qualityByLabel[activeLabel].value;
+                    Array.prototype.forEach.call(menu.querySelectorAll('[role="menuitemradio"]'), function (item) {
+                        item.setAttribute('aria-checked', String(item.value) === String(value) ? 'true' : 'false');
+                    });
+                }
+                var home = player.elements.settings.buttons && player.elements.settings.buttons.quality;
+                if (home) {
+                    var valueEl = home.querySelector('.plyr__menu__value');
+                    if (valueEl) valueEl.textContent = qualityByLabel[activeLabel].label;
+                }
+            }
+        }
+
+        function requestQuality(entry) {
+            if (!entry) return;
+            if (entry.label === activeLabel) return;
+            switchQuality(entry);
+        }
+
+        async function switchQuality(entry) {
+            if (!entry || !entry.messageId || entry.label === activeLabel) return;
+            var generation = ++switchGeneration;
+            var previous = qualityByLabel[activeLabel];
+            var savedTime = videoPlayer.currentTime || lastKnownTime || 0;
+            var wasPlaying = !videoPlayer.paused && !videoPlayer.ended;
+            var rate = holdActive ? savedRate : (videoPlayer.playbackRate || 1);
+            var name = shortQualityName(entry.label);
+            switching = true;
+            hideFailure();
+            showNotification('Switching quality to ' + name + '...', 'info', 15000);
+            activeLabel = entry.label;
+            activeMessageId = entry.messageId;
+            sessionSet('kc_q_' + currentKey, entry.label);
+            syncQualityUI();
+
+            try { await refreshToken(); } catch (err) {
+                if (err.kind === 'busy') {
+                    switching = false;
+                    activeLabel = previous.label;
+                    activeMessageId = previous.messageId;
+                    syncQualityUI();
+                    showFailure(err);
+                    return;
+                }
+            }
+            if (generation !== switchGeneration) return;
+
+            var finished = false;
+            function cleanup() {
+                videoPlayer.removeEventListener('loadedmetadata', onMeta);
+                videoPlayer.removeEventListener('canplay', onCanPlay);
+                videoPlayer.removeEventListener('error', onFail);
+            }
+            function onMeta() {
+                try { videoPlayer.currentTime = savedTime; } catch (_) {}
+                try { videoPlayer.playbackRate = rate; } catch (_) {}
+                if (wasPlaying) {
+                    var p = videoPlayer.play();
+                    if (p && p.catch) p.catch(function () {});
+                }
+            }
+            function onCanPlay() {
+                if (finished || generation !== switchGeneration) return;
+                finished = true;
+                cleanup();
+                switching = false;
+                hideBufferOverlay();
+                showNotification('Switched quality to ' + name, 'success', 2500);
+            }
+            function onFail() {
+                if (finished || generation !== switchGeneration) return;
+                finished = true;
+                cleanup();
+                switching = false;
+                activeLabel = previous.label;
+                activeMessageId = previous.messageId;
+                syncQualityUI();
+                videoPlayer.src = '/secure-stream/' + previous.messageId;
+                videoPlayer.addEventListener('loadedmetadata', function restore() {
+                    videoPlayer.removeEventListener('loadedmetadata', restore);
+                    try { videoPlayer.currentTime = savedTime; } catch (_) {}
+                    if (wasPlaying) { var p = videoPlayer.play(); if (p && p.catch) p.catch(function () {}); }
+                });
+                showNotification('Could not switch to ' + name + '. Staying on ' + shortQualityName(previous.label) + '.', 'error');
+            }
+            videoPlayer.addEventListener('loadedmetadata', onMeta);
+            videoPlayer.addEventListener('canplay', onCanPlay);
+            videoPlayer.addEventListener('error', onFail);
+
+            showBufferOverlay();
+            videoPlayer.src = '/secure-stream/' + entry.messageId;
+            videoPlayer.load();
+        }
+
+        window.changeQuality = function (qualityUrl, qualityLabel) {
+            var entry = qualityByLabel[qualityLabel];
+            if (!entry && qualityUrl) {
+                var id = extractMessageId(qualityUrl);
+                entry = qualityModel.filter(function (q) { return q.messageId === id; })[0];
+            }
+            requestQuality(entry);
+        };
+
+        function buildQualityButtons() {
+            qualityControls.innerHTML = '';
+            qualityModel.forEach(function (entry) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quality-btn kc-glass';
+                btn.textContent = entry.label;
+                btn.setAttribute('data-label', entry.label);
+                btn.setAttribute('aria-pressed', entry.label === activeLabel ? 'true' : 'false');
+                if (entry.label === activeLabel) btn.classList.add('active');
+                btn.addEventListener('click', function () { requestQuality(entry); });
+                qualityControls.appendChild(btn);
+            });
         }
 
         function toBinaryStringFromBase64Url(raw) {
@@ -968,12 +1507,7 @@
         }
 
         function writePlayerCache(key, data) {
-            try {
-                sessionStorage.setItem(key, JSON.stringify(data));
-                return true;
-            } catch (_) {
-                return false;
-            }
+            return sessionSet(key, JSON.stringify(data));
         }
 
         function stripPdFromUrl() {
@@ -999,53 +1533,574 @@
             var cached = readPlayerCache(currentKey);
             if (cached) return cached;
 
-            var apiUrl = 'https://www.keralacaptain.site/wp-json/keralacaptain/v1/get_player_data?post_id=' + postId;
-            if (season && episode) apiUrl += '&season=' + season + '&episode=' + episode;
+            var apiUrl = SITE_URL + '/wp-json/keralacaptain/v1/get_player_data?post_id=' + encodeURIComponent(postId);
+            if (season && episode) apiUrl += '&season=' + encodeURIComponent(season) + '&episode=' + encodeURIComponent(episode);
 
-            var response = await fetch(apiUrl);
-            if (!response.ok) throw new Error('Video not found or access denied.');
-            return await response.json();
+            var response;
+            try {
+                response = await fetch(apiUrl);
+            } catch (err) {
+                throw kcError('network', 'Could not reach the site to load this video.');
+            }
+            if (!response.ok) throw kcError('missing', 'Video not found or access denied.', response.status);
+            var json = await response.json().catch(function () { return null; });
+            var data = normalizePlayerData(json);
+            if (!data) throw kcError('missing', 'Video data is missing or invalid.');
+            return data;
         }
 
-        async function setupPlayer(secureUrl, startTime) {
-            videoPlayer.src = secureUrl;
+        function purgePositions() {
+            try {
+                var items = [];
+                var now = Date.now();
+                for (var i = localStorage.length - 1; i >= 0; i--) {
+                    var key = localStorage.key(i);
+                    if (!key || key.indexOf(POS_PREFIX) !== 0) continue;
+                    var parsed = null;
+                    try { parsed = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+                    if (!parsed || typeof parsed.t !== 'number' || typeof parsed.ts !== 'number' || now - parsed.ts > POS_TTL_MS) {
+                        localStorage.removeItem(key);
+                    } else {
+                        items.push({ key: key, ts: parsed.ts });
+                    }
+                }
+                if (items.length > POS_MAX_ITEMS) {
+                    items.sort(function (a, b) { return a.ts - b.ts; });
+                    items.slice(0, items.length - POS_MAX_ITEMS).forEach(function (item) { localStorage.removeItem(item.key); });
+                }
+            } catch (_) {}
+        }
+
+        function positionKey(key) {
+            return POS_PREFIX + String(key).replace(/^kc_pd_/, '');
+        }
+
+        function readPosition(key) {
+            try {
+                var parsed = JSON.parse(storageGet(positionKey(key)));
+                if (parsed && typeof parsed.t === 'number' && Date.now() - parsed.ts <= POS_TTL_MS) return parsed.t;
+            } catch (_) {}
+            return 0;
+        }
+
+        function savePosition() {
+            if (!currentKey || !player || switching || errorMode) return;
+            var t = videoPlayer.currentTime;
+            var d = videoPlayer.duration;
+            if (!isFinite(t) || !isFinite(d) || d <= 0) return;
+            if (t < 5 || t > d - 20) {
+                storageRemove(positionKey(currentKey));
+                return;
+            }
+            lastKnownTime = t;
+            storageSet(positionKey(currentKey), JSON.stringify({ t: Math.floor(t), d: Math.floor(d), ts: Date.now() }));
+        }
+
+        function startPositionSaver() {
+            clearInterval(positionTimer);
+            positionTimer = setInterval(function () {
+                if (player && !player.paused) savePosition();
+            }, 5000);
+        }
+
+        window.addEventListener('pagehide', savePosition);
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                savePosition();
+            } else if (currentPostId && player && !errorMode) {
+                refreshToken().catch(function () {});
+            }
+        });
+
+        var subs = { cues: [], enabled: true, size: 'medium', offset: 0, name: '', url: null, trackEl: null };
+        var subsUi = {};
+        var SUB_SIZES = ['small', 'medium', 'large'];
+
+        function decodeSubtitleBuffer(buffer) {
+            var bytes = new Uint8Array(buffer);
+            if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes);
+            if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(bytes);
+            try {
+                return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+            } catch (_) {
+                return new TextDecoder('windows-1252').decode(bytes);
+            }
+        }
+
+        function parseTimestamp(value) {
+            var m = String(value).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})[.,](\d{1,3})$/);
+            if (!m) return null;
+            var ms = parseInt((m[4] + '00').slice(0, 3), 10);
+            return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10) + ms / 1000;
+        }
+
+        function parseSubtitleText(text) {
+            text = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+            var blocks = text.split(/\n{2,}/);
+            var cues = [];
+            blocks.forEach(function (block) {
+                var lines = block.split('\n').filter(function (line, index, all) { return line !== '' || index < all.length - 1; });
+                var timeIndex = -1;
+                for (var i = 0; i < lines.length; i++) {
+                    if (lines[i].indexOf('-->') !== -1) { timeIndex = i; break; }
+                }
+                if (timeIndex === -1) return;
+                var parts = lines[timeIndex].split('-->');
+                var start = parseTimestamp(parts[0]);
+                var end = parseTimestamp(parts[1].trim().split(/\s+/)[0]);
+                if (start === null || end === null || end <= start) return;
+                var body = lines.slice(timeIndex + 1).join('\n').trim();
+                if (!body) return;
+                cues.push({ start: start, end: end, text: body });
+            });
+            return cues;
+        }
+
+        function cleanCueText(text) {
+            var raw = String(text).replace(/\{\\[^}]*\}/g, '').replace(/<(?!\/?(?:i|b|u)>)[^>]*>/gi, '');
+            return escapeHtml(raw)
+                .replace(/&lt;(\/?)(i|b|u)&gt;/gi, '<$1$2>')
+                .replace(/\r?\n/g, '<br>');
+        }
+
+        function vttTime(seconds) {
+            seconds = Math.max(0, seconds);
+            var h = Math.floor(seconds / 3600);
+            var m = Math.floor((seconds % 3600) / 60);
+            var s = Math.floor(seconds % 60);
+            var ms = Math.round((seconds - Math.floor(seconds)) * 1000);
+            if (ms === 1000) { ms = 999; }
+            function two(n) { return n < 10 ? '0' + n : String(n); }
+            return two(h) + ':' + two(m) + ':' + two(s) + '.' + ('00' + ms).slice(-3);
+        }
+
+        function buildVtt(cues, offset) {
+            var out = ['WEBVTT', ''];
+            cues.forEach(function (cue, index) {
+                var start = cue.start + offset;
+                var end = cue.end + offset;
+                if (end <= 0) return;
+                out.push(String(index + 1));
+                out.push(vttTime(start) + ' --> ' + vttTime(end));
+                out.push(cue.text.replace(/\n{2,}/g, '\n'));
+                out.push('');
+            });
+            return out.join('\n');
+        }
+
+        function renderActiveCues() {
+            if (!subs.enabled || !subs.trackEl || !subs.trackEl.track) {
+                captionsText.innerHTML = '';
+                return;
+            }
+            var active = subs.trackEl.track.activeCues;
+            var parts = [];
+            if (active) {
+                for (var i = 0; i < active.length; i++) parts.push(cleanCueText(active[i].text));
+            }
+            captionsText.innerHTML = parts.join('<br>');
+        }
+
+        function applySubtitleTrack() {
+            if (subs.trackEl) {
+                subs.trackEl.removeEventListener('load', onTrackLoad);
+                if (subs.trackEl.track) {
+                    try { subs.trackEl.track.removeEventListener('cuechange', renderActiveCues); } catch (_) {}
+                    subs.trackEl.track.mode = 'disabled';
+                }
+                if (subs.trackEl.parentNode) subs.trackEl.parentNode.removeChild(subs.trackEl);
+                subs.trackEl = null;
+            }
+            if (subs.url) { URL.revokeObjectURL(subs.url); subs.url = null; }
+            captionsText.innerHTML = '';
+            if (!subs.cues.length) return;
+            var blob = new Blob([buildVtt(subs.cues, subs.offset)], { type: 'text/vtt' });
+            subs.url = URL.createObjectURL(blob);
+            var track = document.createElement('track');
+            track.kind = 'subtitles';
+            track.label = subs.name || 'Subtitles';
+            track.srclang = 'und';
+            track.src = subs.url;
+            track.setAttribute('data-kc-sub', '1');
+            subs.trackEl = track;
+            track.addEventListener('load', onTrackLoad);
+            videoPlayer.appendChild(track);
+            track.track.mode = 'hidden';
+            track.track.addEventListener('cuechange', renderActiveCues);
+        }
+
+        function onTrackLoad() {
+            if (subs.trackEl && subs.trackEl.track) {
+                subs.trackEl.track.mode = 'hidden';
+                renderActiveCues();
+            }
+        }
+
+        function setSubtitleSize(size) {
+            if (SUB_SIZES.indexOf(size) === -1) size = 'medium';
+            subs.size = size;
+            captionsLayer.setAttribute('data-size', size);
+            storageSet('kc_sub_size', size);
+            updateSubsUi();
+        }
+
+        function setSubtitleOffset(value) {
+            value = Math.max(-5, Math.min(5, Math.round(value * 2) / 2));
+            subs.offset = value;
+            updateSubsUi();
+            clearTimeout(subs.offsetTimer);
+            subs.offsetTimer = setTimeout(applySubtitleTrack, 60);
+        }
+
+        function setSubtitlesEnabled(on) {
+            subs.enabled = !!on;
+            updateSubsUi();
+            renderActiveCues();
+        }
+
+        function loadSubtitleText(text, name) {
+            var cues = parseSubtitleText(text);
+            if (!cues.length) {
+                showNotification('No subtitle lines found in that file.', 'error');
+                return false;
+            }
+            subs.cues = cues;
+            subs.name = name || 'Subtitles';
+            subs.enabled = true;
+            subs.offset = 0;
+            applySubtitleTrack();
+            updateSubsUi();
+            showNotification('Subtitles loaded: ' + truncateTitle(subs.name, 28), 'success');
+            return true;
+        }
+
+        function loadSubtitleFile(file) {
+            if (!file) return;
+            if (!/\.(srt|vtt)$/i.test(file.name)) {
+                showNotification('Please choose a .srt or .vtt file.', 'error');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showNotification('Subtitle file is too large.', 'error');
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    loadSubtitleText(decodeSubtitleBuffer(reader.result), file.name);
+                } catch (_) {
+                    showNotification('Could not read that subtitle file.', 'error');
+                }
+            };
+            reader.onerror = function () { showNotification('Could not read that subtitle file.', 'error'); };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function loadSubtitleUrl(rawUrl) {
+            var url;
+            try { url = new URL(rawUrl, window.location.href); } catch (_) { return; }
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+            try {
+                var res = await fetch(url.href);
+                if (!res.ok) throw new Error('bad status');
+                var buffer = await res.arrayBuffer();
+                loadSubtitleText(decodeSubtitleBuffer(buffer), decodeURIComponent(url.pathname.split('/').pop() || 'Subtitles'));
+            } catch (_) {
+                showNotification('Could not load subtitles from the link.', 'warning');
+            }
+        }
+
+        function formatOffset(value) {
+            return (value > 0 ? '+' : '') + value.toFixed(1) + 's';
+        }
+
+        function updateSubsUi() {
+            if (!subsUi.pane) return;
+            subsUi.homeValue.textContent = subs.cues.length ? (subs.enabled ? 'On' : 'Off') : 'None';
+            Array.prototype.forEach.call(subsUi.toggle.querySelectorAll('button'), function (btn) {
+                btn.setAttribute('aria-pressed', (btn.getAttribute('data-on') === '1') === subs.enabled ? 'true' : 'false');
+            });
+            Array.prototype.forEach.call(subsUi.size.querySelectorAll('button'), function (btn) {
+                btn.setAttribute('aria-pressed', btn.getAttribute('data-size') === subs.size ? 'true' : 'false');
+            });
+            subsUi.offsetValue.textContent = formatOffset(subs.offset);
+            subsUi.fileName.textContent = subs.cues.length ? subs.name : 'Load .SRT / .VTT File';
+            var disabled = !subs.cues.length;
+            subsUi.toggle.querySelectorAll('button').forEach(function (b) { b.disabled = disabled; });
+            subsUi.offsetDown.disabled = disabled;
+            subsUi.offsetUp.disabled = disabled;
+            subsUi.offsetReset.disabled = disabled;
+        }
+
+        function makeSegButton(text, attrs, handler) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = text;
+            Object.keys(attrs || {}).forEach(function (k) { btn.setAttribute(k, attrs[k]); });
+            btn.addEventListener('click', handler);
+            return btn;
+        }
+
+        function showMenuPane(inner, id) {
+            Array.prototype.forEach.call(inner.children, function (child) {
+                child.hidden = child.id !== id;
+            });
+        }
+
+        function injectSubtitlesMenu() {
+            var settings = player.elements.settings;
+            if (!settings || !settings.panels || !settings.panels.home) return;
+            var home = settings.panels.home;
+            var inner = home.parentNode;
+            var menu = home.querySelector('[role="menu"]');
+            var homeId = home.id;
+            var paneId = homeId.replace(/-home$/, '-subtitles');
+
+            var forward = document.createElement('button');
+            forward.type = 'button';
+            forward.className = 'plyr__control plyr__control--forward';
+            forward.setAttribute('role', 'menuitem');
+            forward.setAttribute('aria-haspopup', 'true');
+            forward.innerHTML = '<span>Subtitles<span class="plyr__menu__value"></span></span>';
+            forward.addEventListener('click', function () { showMenuPane(inner, paneId); });
+            menu.appendChild(forward);
+
+            var pane = document.createElement('div');
+            pane.id = paneId;
+            pane.hidden = true;
+
+            var back = document.createElement('button');
+            back.type = 'button';
+            back.className = 'plyr__control plyr__control--back';
+            back.innerHTML = '<span aria-hidden="true">Subtitles</span><span class="plyr__sr-only">Go back to previous menu</span>';
+            back.addEventListener('click', function () { showMenuPane(inner, homeId); });
+            pane.appendChild(back);
+            pane.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowLeft') { event.preventDefault(); event.stopPropagation(); showMenuPane(inner, homeId); }
+            });
+
+            var body = document.createElement('div');
+            body.setAttribute('role', 'group');
+            body.setAttribute('aria-label', 'Subtitle settings');
+
+            var fileLabel = document.createElement('label');
+            fileLabel.className = 'kc-subs-file';
+            var fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.srt,.vtt';
+            fileInput.id = 'kc-sub-file';
+            fileInput.addEventListener('change', function () {
+                loadSubtitleFile(fileInput.files && fileInput.files[0]);
+                fileInput.value = '';
+            });
+            var fileName = document.createElement('span');
+            fileName.textContent = 'Load .SRT / .VTT File';
+            fileLabel.appendChild(fileInput);
+            fileLabel.appendChild(fileName);
+            body.appendChild(fileLabel);
+
+            var rowToggle = document.createElement('div');
+            rowToggle.className = 'kc-subs-row';
+            rowToggle.innerHTML = '<label>Subtitles</label>';
+            var segToggle = document.createElement('div');
+            segToggle.className = 'kc-subs-seg';
+            segToggle.appendChild(makeSegButton('Off', { 'data-on': '0', 'aria-pressed': 'false' }, function () { setSubtitlesEnabled(false); }));
+            segToggle.appendChild(makeSegButton('On', { 'data-on': '1', 'aria-pressed': 'true' }, function () { setSubtitlesEnabled(true); }));
+            rowToggle.appendChild(segToggle);
+            body.appendChild(rowToggle);
+
+            var rowSize = document.createElement('div');
+            rowSize.className = 'kc-subs-row';
+            rowSize.innerHTML = '<label>Size</label>';
+            var segSize = document.createElement('div');
+            segSize.className = 'kc-subs-seg';
+            [['small', 'S'], ['medium', 'M'], ['large', 'L']].forEach(function (pair) {
+                var b = makeSegButton(pair[1], { 'data-size': pair[0], 'aria-label': pair[0] + ' subtitles', 'aria-pressed': 'false' }, function () { setSubtitleSize(pair[0]); });
+                segSize.appendChild(b);
+            });
+            rowSize.appendChild(segSize);
+            body.appendChild(rowSize);
+
+            var rowOffset = document.createElement('div');
+            rowOffset.className = 'kc-subs-row';
+            rowOffset.innerHTML = '<label>Sync</label>';
+            var offsetBox = document.createElement('div');
+            offsetBox.className = 'kc-subs-offset';
+            var down = makeSegButton('−', { 'aria-label': 'Subtitles earlier by 0.5 seconds' }, function () { setSubtitleOffset(subs.offset - 0.5); });
+            var up = makeSegButton('+', { 'aria-label': 'Subtitles later by 0.5 seconds' }, function () { setSubtitleOffset(subs.offset + 0.5); });
+            var reset = makeSegButton('0', { 'aria-label': 'Reset subtitle sync' }, function () { setSubtitleOffset(0); });
+            var out = document.createElement('output');
+            out.textContent = '0.0s';
+            offsetBox.appendChild(down);
+            offsetBox.appendChild(out);
+            offsetBox.appendChild(up);
+            offsetBox.appendChild(reset);
+            rowOffset.appendChild(offsetBox);
+            body.appendChild(rowOffset);
+
+            var note = document.createElement('div');
+            note.className = 'kc-subs-note';
+            note.textContent = 'Sync range −5s to +5s in 0.5s steps. Files stay on your device.';
+            body.appendChild(note);
+
+            pane.appendChild(body);
+            inner.appendChild(pane);
+
+            subsUi = {
+                pane: pane,
+                homeValue: forward.querySelector('.plyr__menu__value'),
+                toggle: segToggle,
+                size: segSize,
+                offsetValue: out,
+                offsetDown: down,
+                offsetUp: up,
+                offsetReset: reset,
+                fileName: fileName
+            };
+            var savedSize = storageGet('kc_sub_size');
+            setSubtitleSize(SUB_SIZES.indexOf(savedSize) !== -1 ? savedSize : 'medium');
+            updateSubsUi();
+        }
+
+        function hideSettingsHint(remember) {
+            settingsHint.classList.remove('visible');
+            var gear = player && player.elements && player.elements.buttons && player.elements.buttons.settings;
+            if (gear) gear.classList.remove('kc-hint-glow');
+            if (remember) storageSet('kc_hint_settings', '1');
+        }
+
+        function showSettingsHint() {
+            if (storageGet('kc_hint_settings') === '1') return;
+            settingsHint.classList.add('visible');
+            var gear = player && player.elements && player.elements.buttons && player.elements.buttons.settings;
+            if (gear) {
+                gear.classList.add('kc-hint-glow');
+                gear.addEventListener('click', function () { hideSettingsHint(true); }, { once: true });
+            }
+        }
+        settingsHintX.addEventListener('click', function () { hideSettingsHint(true); });
+
+        async function retryStream() {
+            hideFailure();
+            var resumeAt = videoPlayer.currentTime || lastKnownTime || 0;
+            var resumePlay = wantPlaying;
+            showBufferOverlay();
+            try {
+                await refreshToken();
+            } catch (err) {
+                hideBufferOverlay();
+                showFailure(err);
+                return;
+            }
+            if (!activeMessageId) { hideBufferOverlay(); return; }
+            videoPlayer.addEventListener('loadedmetadata', function onMeta() {
+                videoPlayer.removeEventListener('loadedmetadata', onMeta);
+                try { videoPlayer.currentTime = resumeAt; } catch (_) {}
+                if (resumePlay) { var p = videoPlayer.play(); if (p && p.catch) p.catch(function () {}); }
+            });
+            videoPlayer.src = '/secure-stream/' + activeMessageId;
             videoPlayer.load();
+        }
+
+        errorRetry.addEventListener('click', function () {
+            var hadPlayer = !!player;
+            hideFailure();
+            if (hadPlayer) retryStream();
+            else initializePlayer();
+        });
+        errorHome.href = SITE_URL;
+
+        window.addEventListener('offline', function () {
+            showNotification('You are offline. Playback will resume when the connection returns.', 'warning');
+        });
+        window.addEventListener('online', function () {
+            if (errorMode === 'offline' || errorMode === 'network') {
+                if (player) retryStream(); else { hideFailure(); initializePlayer(); }
+            } else if (bufferOverlay.classList.contains('visible') && player) {
+                retryStream();
+            } else {
+                showNotification('Back online.', 'success', 2000);
+            }
+        });
+
+        videoPlayer.addEventListener('timeupdate', function () {
+            if (!switching && videoPlayer.currentTime > 0) lastKnownTime = videoPlayer.currentTime;
+        });
+
+        videoPlayer.addEventListener('error', async function () {
+            if (switching || !player) return;
+            var code = videoPlayer.error ? videoPlayer.error.code : 0;
+            var failure = await diagnoseStreamFailure();
+            if (failure.kind === 'invalid' && code === 2) failure.kind = 'network';
+            showFailure(failure);
+        });
+
+        async function setupPlayer(startTime) {
+            videoPlayer.src = '/secure-stream/' + activeMessageId;
+
+            var qualityOptions = qualityModel.map(function (q) { return q.value; });
+            var qualityLabels = {};
+            var qualityBadges = {};
+            qualityModel.forEach(function (q) { qualityLabels[q.value] = escapeHtml(q.label); qualityBadges[q.value] = ''; });
 
             player = new Plyr(videoPlayer, {
-                settings : ['captions', 'quality', 'speed', 'loop'],
+                settings : ['quality', 'speed', 'loop'],
                 controls : ['play-large', 'play', 'progress', 'current-time',
                             'mute', 'volume', 'settings', 'fullscreen'],
-                seekTime : 10,
+                seekTime : SEEK_STEP,
+                storage  : { enabled: false },
+                disableContextMenu: false,
+                clickToPlay: true,
+                keyboard : { focused: true, global: false },
+                quality  : {
+                    default: qualityByLabel[activeLabel].value,
+                    options: qualityOptions,
+                    forced : true,
+                    onChange: function (value) { requestQuality(qualityByValue[value]); }
+                },
+                i18n     : { qualityLabel: qualityLabels, qualityBadge: qualityBadges }
             });
+
+            mountOverlays();
+            bindGestures(player.elements.container);
 
             player.on('ready', function () {
                 skeletonLoader.style.display = 'none';
                 var savedVolume = storageGet('playerVolume');
                 if (savedVolume) player.volume = parseFloat(savedVolume);
+                injectSubtitlesMenu();
+                try { player.quality = qualityByLabel[activeLabel].value; } catch (_) {}
+                syncQualityUI();
+                showSettingsHint();
+                startTokenRefresh();
+                startPositionSaver();
 
                 if (startTime > 0) {
-                    function onFirstCanPlay() {
-                        videoPlayer.removeEventListener('canplay', onFirstCanPlay);
-                        videoPlayer.currentTime = startTime;
-                        player.play();
-                        startTokenRefresh();
-                    }
-                    videoPlayer.addEventListener('canplay', onFirstCanPlay);
-                } else {
-                    startTokenRefresh();
+                    var applyResume = function () {
+                        videoPlayer.removeEventListener('loadedmetadata', applyResume);
+                        try { videoPlayer.currentTime = startTime; } catch (_) {}
+                        showNotification('Resumed from ' + formatClock(startTime), 'info', 3000);
+                    };
+                    if (videoPlayer.readyState >= 1) applyResume();
+                    else videoPlayer.addEventListener('loadedmetadata', applyResume);
                 }
+
+                var subParam = new URLSearchParams(window.location.search).get('sub');
+                if (subParam) loadSubtitleUrl(subParam);
             });
 
-            player.on('waiting', function () { showBufferOverlay(); });
-            player.on('playing', function () { hideBufferOverlay(); });
+            player.on('waiting', function () { if (!switching) showBufferOverlay(); });
+            player.on('playing', function () { hideBufferOverlay(); wantPlaying = true; });
             videoPlayer.addEventListener('canplay', function () {
-                if (bufferOverlay.classList.contains('visible')) hideBufferOverlay();
+                if (bufferOverlay.classList.contains('visible') && !switching) hideBufferOverlay();
             });
 
-            player.on('play',         function () { ambientCanvas.classList.add('active');    drawAmbientFrame(); });
+            player.on('play',         function () { wantPlaying = true; ambientCanvas.classList.add('active'); drawAmbientFrame(); });
             player.on('pause',        function () {
+                if (!switching && !errorMode) wantPlaying = false;
                 ambientCanvas.classList.remove('active');
                 cancelAnimationFrame(animationFrameId);
+                savePosition();
                 if (!player.ended && watchedSeconds >= PROMPT_MIN_WATCH_S) {
                     setTimeout(function () {
                         if (player && player.paused && !player.ended) tryShowSponsorPrompt();
@@ -1053,38 +2108,47 @@
                 }
             });
             player.on('volumechange', function () { storageSet('playerVolume', player.volume); });
-            player.on('ended',        function () { stopTokenRefresh(); stopRingUpdater(); });
+            player.on('ended',        function () { wantPlaying = false; stopTokenRefresh(); stopRingUpdater(); storageRemove(positionKey(currentKey)); });
             player.on('enterfullscreen', function () { hideSponsorPrompt(); });
+            player.on('seeking', function () { if (!switching && !videoPlayer.paused) showBufferOverlay(); });
+            player.on('seeked', function () { if (!switching) hideBufferOverlay(); });
         }
 
         async function initializePlayer() {
+            if (initRunning) return;
+            initRunning = true;
             loadTheme();
-
-            var swReady = await registerServiceWorker();
-            if (!swReady) {
-                showNotification('Secure mode limited: Service Worker unavailable.', 'warning');
-            }
-
-            var urlParams = new URLSearchParams(window.location.search);
-            var postId    = urlParams.get('view_id') || urlParams.get('id');
-            var season    = urlParams.get('season')  || urlParams.get('s');
-            var episode   = urlParams.get('episode') || urlParams.get('e');
-
-            if (!postId) {
-                videoTitle.textContent = 'Error: Invalid Link';
-                skeletonLoader.innerHTML = '<div style="color:#ff5555;">Invalid Video Link.</div>';
-                return;
-            }
-
-            currentPostId = postId;
-            currentKey    = playerCacheKey(postId, season, episode);
+            purgePositions();
+            hideFailure();
+            skeletonLoader.style.display = '';
 
             try {
-                var initialToken = '';
+                var swReady = await registerServiceWorker();
+                if (!swReady) {
+                    showNotification('Secure mode limited: Service Worker unavailable.', 'warning');
+                }
+
+                var urlParams = new URLSearchParams(window.location.search);
+                var postId    = urlParams.get('view_id') || urlParams.get('id');
+                var season    = urlParams.get('season')  || urlParams.get('s');
+                var episode   = urlParams.get('episode') || urlParams.get('e');
+
+                if (!postId) {
+                    videoTitle.textContent = 'Error: Invalid Link';
+                    throw kcError('missing', 'Invalid video link.');
+                }
+
+                currentPostId  = postId;
+                currentSeason  = season || '';
+                currentEpisode = episode || '';
+                currentKey     = playerCacheKey(postId, season, episode);
+
                 try {
-                    initialToken = await fetchToken(postId);
+                    var initialToken = await fetchToken(postId);
                     sendTokenToSW(initialToken);
                 } catch (tokenErr) {
+                    if (tokenErr.kind === 'busy') throw tokenErr;
+                    if (tokenErr.kind === 'network' && !navigator.onLine) throw kcError('offline', 'You are offline.');
                     console.warn('[KC] Initial token fetch failed:', tokenErr);
                     showNotification('Token fetch failed. Stream may not load.', 'warning');
                 }
@@ -1097,57 +2161,31 @@
                 videoTitle.textContent = displayTitle;
                 updateAdLabels(currentTitle);
 
-                var qualities  = videoData.stream_links;
-                var qualityMap = new Map(Object.entries(qualities));
+                buildQualityModel(videoData.stream_links);
+                if (!qualityModel.length || !qualityModel[0].messageId) throw kcError('invalid', 'No playable stream found.');
 
-                var sortedLabels = Array.from(qualityMap.keys()).sort(compareQualityLabels);
+                var rememberedLabel = sessionGet('kc_q_' + currentKey);
+                var initial = (rememberedLabel && qualityByLabel[rememberedLabel]) ? qualityByLabel[rememberedLabel] : qualityModel[0];
+                activeLabel = initial.label;
+                activeMessageId = initial.messageId;
+                buildQualityButtons();
 
-                var savedQuality  = null;
-                var savedPosition = 0;
-                if (storageGet('kcSwitchKey') === currentKey) {
-                    savedQuality  = storageGet('savedUserQuality');
-                    savedPosition = parseFloat(storageGet('playbackPosition')) || 0;
-                }
-                storageRemove('kcSwitchKey');
-                storageRemove('savedUserQuality');
+                var resumeAt = readPosition(currentKey);
 
-                var initialLabel  = sortedLabels[0];
-                if (savedQuality && qualityMap.has(savedQuality)) initialLabel = savedQuality;
-
-                var initialBaseUrl = qualityMap.get(initialLabel);
-
-                var messageId = extractMessageId(initialBaseUrl);
-                if (!messageId) throw new Error('Cannot parse message_id from stream URL: ' + initialBaseUrl);
-
-                var secureUrl = '/secure-stream/' + messageId;
-
-                qualityControls.innerHTML = '';
-                sortedLabels.forEach(function (label) {
-                    var url = qualityMap.get(label);
-                    var btn = document.createElement('button');
-                    btn.type        = 'button';
-                    btn.className   = 'quality-btn';
-                    btn.textContent = label;
-                    btn.onclick     = function () { window.changeQuality(url, label); };
-                    if (label === initialLabel) btn.classList.add('active');
-                    qualityControls.appendChild(btn);
-                });
-
-                await setupPlayer(secureUrl, savedPosition);
-
-                storageRemove('playbackPosition');
-
+                if (player) { try { player.destroy(); } catch (_) {} player = null; }
+                await setupPlayer(resumeAt);
             } catch (err) {
-                skeletonLoader.innerHTML =
-                    '<div style="color:#ff5555;padding:20px;text-align:center;">Error: ' + err.message + '</div>';
                 stopTokenRefresh();
                 stopRingUpdater();
-                showNotification(err.message, 'error');
+                showFailure(err && err.kind ? err : { kind: isNetworkFailure(err) ? 'network' : 'invalid' });
+            } finally {
+                initRunning = false;
             }
         }
 
         initializePlayer();
     });
+
     </script>
 </body>
 </html>
